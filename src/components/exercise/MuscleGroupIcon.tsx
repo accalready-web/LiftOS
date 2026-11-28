@@ -1,0 +1,60 @@
+import React from 'react';
+import { Image, type ImageSourcePropType, StyleSheet, View } from 'react-native';
+
+import type { MuscleGroup } from '@/types/database';
+
+const MUSCLE_IMAGES: Record<MuscleGroup, ImageSourcePropType> = {
+  chest: require('../../../assets/muscles/chest.jpg'),
+  back: require('../../../assets/muscles/back.jpg'),
+  shoulders: require('../../../assets/muscles/shoulders.jpg'),
+  biceps: require('../../../assets/muscles/biceps.jpg'),
+  triceps: require('../../../assets/muscles/triceps.jpg'),
+  forearms: require('../../../assets/muscles/forearms.jpg'),
+  core: require('../../../assets/muscles/core.jpg'),
+  quads: require('../../../assets/muscles/quads.jpg'),
+  hamstrings: require('../../../assets/muscles/hamstrings.jpg'),
+  glutes: require('../../../assets/muscles/glutes.jpg'),
+  calves: require('../../../assets/muscles/calves.jpg'),
+  full_body: require('../../../assets/muscles/full_body.jpg'),
+  cardio: require('../../../assets/muscles/full_body.jpg'),
+  other: require('../../../assets/muscles/full_body.jpg'),
+};
+
+interface MuscleGroupIconProps {
+  muscle: MuscleGroup;
+  size?: number;
+}
+
+/**
+ * Renders a circular realistic 3D anatomical thumbnail with the target
+ * muscle highlighted in vibrant orange.
+ */
+export function MuscleGroupIcon({ muscle, size = 48 }: MuscleGroupIconProps) {
+  return (
+    <View
+      style={[
+        styles.circle,
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+        },
+      ]}
+    >
+      <Image
+        source={MUSCLE_IMAGES[muscle] ?? MUSCLE_IMAGES.full_body}
+        style={{ width: size, height: size }}
+        resizeMode="cover"
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  circle: {
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+});

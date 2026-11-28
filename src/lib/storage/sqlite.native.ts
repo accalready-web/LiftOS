@@ -482,9 +482,9 @@ class SqliteLocalDatabase implements LocalDatabase {
     await db.runAsync(
       `INSERT OR REPLACE INTO routine_sets (
         id, user_id, routine_exercise_id, set_number, set_type,
-        target_weight, target_reps, target_reps_max, target_rpe,
+        target_weight, target_reps, target_reps_max, target_rpe, rest_seconds,
         created_at, updated_at, deleted_at, sync_status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
       [
         item.id,
         item.user_id,
@@ -495,6 +495,7 @@ class SqliteLocalDatabase implements LocalDatabase {
         item.target_reps,
         item.target_reps_max,
         item.target_rpe,
+        item.rest_seconds ?? null,
         item.created_at,
         item.updated_at,
         item.deleted_at,
@@ -644,9 +645,9 @@ class SqliteLocalDatabase implements LocalDatabase {
     await db.runAsync(
       `INSERT OR REPLACE INTO workout_sets (
         id, user_id, workout_exercise_id, set_number, set_type,
-        weight, reps, rpe, is_completed, completed_at,
+        weight, reps, rpe, rest_seconds, is_completed, completed_at,
         created_at, updated_at, deleted_at, sync_status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
       [
         item.id,
         item.user_id,
@@ -656,6 +657,7 @@ class SqliteLocalDatabase implements LocalDatabase {
         item.weight,
         item.reps,
         item.rpe,
+        item.rest_seconds ?? null,
         item.is_completed ? 1 : 0,
         item.completed_at,
         item.created_at,

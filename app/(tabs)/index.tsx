@@ -39,6 +39,7 @@ import {
   renameRoutineFolder,
   type RoutineSummary,
 } from '@/services/routineService';
+import { useActiveWorkoutStore } from '@/stores/useActiveWorkoutStore';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import type { RoutineFolder } from '@/types/database';
@@ -54,6 +55,9 @@ export default function WorkoutHubScreen() {
   const theme = useSettingsStore((s) => s.theme);
   const colors = getColors(theme);
   const getActiveUserId = useAuthStore((s) => s.getActiveUserId);
+  const activeDraft = useActiveWorkoutStore((s) => s.draft);
+  const startEmptyWorkout = useActiveWorkoutStore((s) => s.startEmptyWorkout);
+  const startFromRoutine = useActiveWorkoutStore((s) => s.startFromRoutine);
 
   const [folders, setFolders] = useState<RoutineFolder[]>([]);
   const [routines, setRoutines] = useState<RoutineSummary[]>([]);
@@ -97,15 +101,50 @@ export default function WorkoutHubScreen() {
       ? folders.find((f) => f.id === selectedFolder) ?? null
       : null;
 
-  const notifyActiveWorkoutPending = (routineName?: string) => {
-    const msg = routineName
-      ? `Active Workout Logger for "${routineName}" will be wired in Step 2.3.`
-      : 'Active Workout Logger will be wired in Step 2.3.';
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      window.alert(msg);
-    } else {
-      Alert.alert('Coming in Step 2.3', msg);
+  const launchWorkout = async (routine?: RoutineSummary) => {
+    const startFresh = async () => {
+      if (routine) {
+        const ok = await startFromRoutine(getActiveUserId(), routine.id);
+        if (!ok) return;
+      } else {
+        startEmptyWorkout();
+      }
+      router.push('/workout/active' as never);
+    };
+
+    if (!activeDraft) {
+      await startFresh();
+      return;
     }
+
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const replace = window.confirm(
+        `You already have "${activeDraft.name}" in progress. Replace it with a new workout?`,
+      );
+      if (replace) {
+        await startFresh();
+      } else {
+        router.push('/workout/active' as never);
+      }
+      return;
+    }
+
+    Alert.alert(
+      'Workout in Progress',
+      `You already have "${activeDraft.name}" in progress.`,
+      [
+        {
+          text: 'Resume Current',
+          onPress: () => router.push('/workout/active' as never),
+        },
+        {
+          text: 'Start New',
+          style: 'destructive',
+          onPress: () => void startFresh(),
+        },
+        { text: 'Cancel', style: 'cancel' },
+      ],
+    );
   };
 
   const handleSaveFolder = async (name: string) => {
@@ -196,7 +235,7 @@ export default function WorkoutHubScreen() {
 
         {/* Quick Start Empty Workout */}
         <Pressable
-          onPress={() => notifyActiveWorkoutPending()}
+          onPress={() => void launchWorkout()}
           style={[
             styles.emptyWorkoutBtn,
             {
@@ -368,7 +407,7 @@ export default function WorkoutHubScreen() {
                       ? folderNameMap.get(routine.folder_id) ?? null
                       : null
                   }
-                  onStart={(r) => notifyActiveWorkoutPending(r.name)}
+                  onStart={(r) => void launchWorkout(r)}
                   onEdit={(r) => router.push(`/routine/${r.id}` as never)}
                   onDuplicate={(r) => void handleDuplicateRoutine(r)}
                   onDelete={(r) => void handleDeleteRoutine(r)}

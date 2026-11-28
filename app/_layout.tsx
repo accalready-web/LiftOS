@@ -4,6 +4,7 @@ import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { useActiveWorkoutStore } from '@/stores/useActiveWorkoutStore';
 import { getColors } from '@/constants/theme';
 
 export default function RootLayout() {
@@ -14,13 +15,21 @@ export default function RootLayout() {
   const isInitialized = useAuthStore((s) => s.isInitialized);
   const session = useAuthStore((s) => s.session);
   const isLocalOnly = useAuthStore((s) => s.isLocalOnly);
+  const getActiveUserId = useAuthStore((s) => s.getActiveUserId);
   const syncNow = useAuthStore((s) => s.syncNow);
   const setSyncStatus = useAuthStore((s) => s.setSyncStatus);
+  const hydrateDraft = useActiveWorkoutStore((s) => s.hydrateDraft);
   const segments = useSegments();
 
   useEffect(() => {
     void initialize();
   }, [initialize]);
+
+  useEffect(() => {
+    if (isInitialized) {
+      void hydrateDraft(getActiveUserId());
+    }
+  }, [isInitialized, session, isLocalOnly, getActiveUserId, hydrateDraft]);
 
   // Auto-sync when app returns to foreground
   useEffect(() => {
@@ -79,6 +88,8 @@ export default function RootLayout() {
         <Stack.Screen name="(auth)/login" />
         <Stack.Screen name="exercises/[id]" />
         <Stack.Screen name="routine/[id]" />
+        <Stack.Screen name="history/[id]" />
+        <Stack.Screen name="workout/active" />
       </Stack>
     </>
   );

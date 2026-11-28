@@ -9,6 +9,7 @@ interface SeedExerciseRaw {
   secondary_muscles: MuscleGroup[];
   equipment: EquipmentType;
   instructions: string[];
+  media_url?: string | null;
 }
 
 const SEED_TIMESTAMP = '2026-01-01T00:00:00.000Z';
@@ -30,33 +31,50 @@ export async function seedSystemExercisesIfNeeded(): Promise<number> {
   seedPromise = (async () => {
     try {
       const existing = await localDb.getExercises({ includeDeleted: true });
-      const existingIds = new Set(existing.map((e) => e.id));
+      const existingById = new Map(existing.map((e) => [e.id, e]));
 
       const rawSeeds = seedData as SeedExerciseRaw[];
-      const missingExercises: Exercise[] = rawSeeds
-        .filter((seed) => !existingIds.has(seed.id))
-        .map((seed) => ({
-          id: seed.id,
-          user_id: null,
-          name: seed.name,
-          primary_muscle: seed.primary_muscle,
-          secondary_muscles: seed.secondary_muscles,
-          equipment: seed.equipment,
-          instructions: seed.instructions,
-          media_url: null,
-          is_custom: false,
-          preferred_weight_unit: null,
-          created_at: SEED_TIMESTAMP,
-          updated_at: SEED_TIMESTAMP,
-          deleted_at: null,
-          sync_status: 'synced',
-        }));
+      const toUpsert: Exercise[] = [];
 
-      if (missingExercises.length > 0) {
-        await localDb.upsertExercisesBatch(missingExercises);
+      for (const seed of rawSeeds) {
+        const prev = existingById.get(seed.id);
+        if (!prev) {
+          toUpsert.push({
+            id: seed.id,
+            user_id: null,
+            name: seed.name,
+            primary_muscle: seed.primary_muscle,
+            secondary_muscles: seed.secondary_muscles,
+            equipment: seed.equipment,
+            instructions: seed.instructions,
+            media_url: seed.media_url ?? null,
+            is_custom: false,
+            preferred_weight_unit: null,
+            created_at: SEED_TIMESTAMP,
+            updated_at: SEED_TIMESTAMP,
+            deleted_at: null,
+            sync_status: 'synced',
+          });
+        } else if (
+          !prev.is_custom &&
+          prev.user_id === null &&
+          (JSON.stringify(prev.instructions) !== JSON.stringify(seed.instructions) ||
+            (prev.media_url ?? null) !== (seed.media_url ?? null))
+        ) {
+          toUpsert.push({
+            ...prev,
+            instructions: seed.instructions,
+            media_url: seed.media_url ?? null,
+            sync_status: 'synced',
+          });
+        }
       }
 
-      return missingExercises.length;
+      if (toUpsert.length > 0) {
+        await localDb.upsertExercisesBatch(toUpsert);
+      }
+
+      return toUpsert.length;
     } finally {
       seedPromise = null;
     }

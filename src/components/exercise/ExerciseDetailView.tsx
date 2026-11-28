@@ -29,6 +29,7 @@ import {
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import type { Exercise, WeightUnit } from '@/types/database';
+import { ExerciseMotionPreview } from './ExerciseMotionPreview';
 
 interface ExerciseDetailViewProps {
   exercise: Exercise;
@@ -182,6 +183,9 @@ export function ExerciseDetailView({
           </View>
         ) : null}
       </View>
+
+      {/* Motion Preview */}
+      <ExerciseMotionPreview exercise={exercise} />
 
       {/* Preferred Weight Unit */}
       <View

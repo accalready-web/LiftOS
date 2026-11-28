@@ -65,6 +65,7 @@ interface DraftSet {
   weight: string;
   reps: string;
   rpe: string;
+  restSeconds: string;
 }
 
 interface DraftExercise {
@@ -185,6 +186,10 @@ export default function RoutineBuilderScreen() {
                       s.target_weight !== null ? String(s.target_weight) : '',
                     reps: s.target_reps !== null ? String(s.target_reps) : '',
                     rpe: s.target_rpe !== null ? String(s.target_rpe) : '',
+                    restSeconds:
+                      s.rest_seconds !== null && s.rest_seconds !== undefined
+                        ? String(s.rest_seconds)
+                        : '',
                   })),
                 })),
             );
@@ -215,6 +220,7 @@ export default function RoutineBuilderScreen() {
             weight: '',
             reps: '10',
             rpe: '',
+            restSeconds: '',
           },
           {
             localKey: generateUuid(),
@@ -222,6 +228,7 @@ export default function RoutineBuilderScreen() {
             weight: '',
             reps: '10',
             rpe: '',
+            restSeconds: '',
           },
           {
             localKey: generateUuid(),
@@ -229,6 +236,7 @@ export default function RoutineBuilderScreen() {
             weight: '',
             reps: '10',
             rpe: '',
+            restSeconds: '',
           },
         ],
       },
@@ -268,6 +276,7 @@ export default function RoutineBuilderScreen() {
               weight: lastSet?.weight ?? '',
               reps: lastSet?.reps ?? '10',
               rpe: lastSet?.rpe ?? '',
+              restSeconds: '',
             },
           ],
         };
@@ -337,6 +346,8 @@ export default function RoutineBuilderScreen() {
             target_reps: parseNullableInt(s.reps),
             target_reps_max: null,
             target_rpe: parseNullableNumber(s.rpe),
+            rest_seconds:
+              s.set_type === 'warmup' ? parseNullableInt(s.restSeconds) : null,
           })),
         })),
       });
@@ -768,7 +779,8 @@ export default function RoutineBuilderScreen() {
                             : badge.text;
 
                         return (
-                          <View key={s.localKey} style={styles.setRow}>
+                          <View key={s.localKey}>
+                            <View style={styles.setRow}>
                             <Pressable
                               onPress={() =>
                                 handleUpdateSet(item.localKey, s.localKey, {
@@ -872,6 +884,40 @@ export default function RoutineBuilderScreen() {
                             >
                               <X size={16} color={colors.textSecondary} />
                             </Pressable>
+                            </View>
+
+                            {s.set_type === 'warmup' ? (
+                              <View style={styles.warmupRestRow}>
+                                <Text
+                                  style={[
+                                    styles.warmupRestLabel,
+                                    { color: colors.textSecondary },
+                                  ]}
+                                >
+                                  Warm-up Rest (s):
+                                </Text>
+                                <TextInput
+                                  value={s.restSeconds}
+                                  onChangeText={(val) =>
+                                    handleUpdateSet(item.localKey, s.localKey, {
+                                      restSeconds: val,
+                                    })
+                                  }
+                                  keyboardType="number-pad"
+                                  placeholder={item.restSeconds || '90'}
+                                  placeholderTextColor={colors.textSecondary}
+                                  style={[
+                                    styles.warmupRestInput,
+                                    {
+                                      backgroundColor: colors.background,
+                                      borderColor: colors.border,
+                                      color: colors.textPrimary,
+                                      borderRadius: Layout.radius.sm,
+                                    },
+                                  ]}
+                                />
+                              </View>
+                            ) : null}
                           </View>
                         );
                       })}
@@ -1216,6 +1262,25 @@ const styles = StyleSheet.create({
     height: 36,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  warmupRestRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingLeft: 52,
+    paddingTop: Spacing.xs,
+  },
+  warmupRestLabel: {
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.medium,
+  },
+  warmupRestInput: {
+    width: 64,
+    height: 30,
+    borderWidth: 1,
+    textAlign: 'center',
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.semibold,
   },
   addSetBtn: {
     flexDirection: 'row',

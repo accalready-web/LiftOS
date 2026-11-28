@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-const CURRENT_DB_VERSION = 1;
+const CURRENT_DB_VERSION = 2;
 
 const SCHEMA_V1_STATEMENTS: string[] = [
   `CREATE TABLE IF NOT EXISTS user_settings (
@@ -174,6 +174,14 @@ export async function runSqliteMigrations(db: SQLiteDatabase): Promise<void> {
       for (const sql of SCHEMA_V1_STATEMENTS) {
         await db.execAsync(sql);
       }
+    }
+    if (currentVersion < 2) {
+      await db.execAsync(
+        'ALTER TABLE routine_sets ADD COLUMN rest_seconds INTEGER NULL;',
+      );
+      await db.execAsync(
+        'ALTER TABLE workout_sets ADD COLUMN rest_seconds INTEGER NULL;',
+      );
     }
     await db.execAsync(`PRAGMA user_version = ${CURRENT_DB_VERSION};`);
   });

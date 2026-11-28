@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -19,6 +19,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getColors, Layout, Spacing, FontSize, FontWeight } from '@/constants/theme';
+import { formatDuration } from '@/services/workoutService';
+import { useActiveWorkoutStore } from '@/stores/useActiveWorkoutStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { MiniWorkoutBar } from '@/components/layout/MiniWorkoutBar';
@@ -217,8 +219,27 @@ export default function TabsLayout() {
   const theme = useSettingsStore((s) => s.theme);
   const colors = getColors(theme);
 
-  // TODO: wire to useActiveWorkoutStore in Step 2.3
-  const isWorkoutActive = false;
+  const activeDraft = useActiveWorkoutStore((s) => s.draft);
+  const isWorkoutActive = activeDraft !== null;
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!activeDraft) {
+      setElapsedSeconds(0);
+      return;
+    }
+    const update = () => {
+      const startedMs = new Date(activeDraft.started_at).getTime();
+      setElapsedSeconds(Math.max(0, Math.floor((Date.now() - startedMs) / 1000)));
+    };
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [activeDraft?.started_at]);
+
+  const handleOpenActiveWorkout = () => {
+    router.push('/workout/active' as never);
+  };
 
   if (isDesktop) {
     // Desktop: sidebar + content area
@@ -226,7 +247,12 @@ export default function TabsLayout() {
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.background }}>
         <SidebarNav />
         <View style={{ flex: 1 }}>
-          <MiniWorkoutBar visible={isWorkoutActive} />
+          <MiniWorkoutBar
+            visible={isWorkoutActive}
+            workoutName={activeDraft?.name}
+            elapsedTime={formatDuration(elapsedSeconds)}
+            onPress={handleOpenActiveWorkout}
+          />
           <Tabs
             screenOptions={{
               headerShown: false,
@@ -287,7 +313,12 @@ export default function TabsLayout() {
       </Tabs>
 
       {/* MiniWorkoutBar sits above tab bar */}
-      <MiniWorkoutBar visible={isWorkoutActive} />
+      <MiniWorkoutBar
+        visible={isWorkoutActive}
+        workoutName={activeDraft?.name}
+        elapsedTime={formatDuration(elapsedSeconds)}
+        onPress={handleOpenActiveWorkout}
+      />
     </View>
   );
 }

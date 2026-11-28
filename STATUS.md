@@ -1,7 +1,7 @@
 # LiftOS — Project Status
 
-- **Current Phase:** Implementation - Phase 2: UI & Features (Step 2.2 Done → Step 2.3 Ready)
-- **Last Updated:** 2026-11-26
+- **Current Phase:** Implementation - Phase 2: UI & Features Complete (Step 2.5 Done → Phase 3 Ready)
+- **Last Updated:** 2026-11-28
 
 ## Completed
 - [x] Initialized `LiftOS` project structure for multi-machine Git workflow and phased chats.
@@ -49,6 +49,31 @@
   - Built `app/(tabs)/index.tsx` (Workouts Hub: `Start Empty Workout`, Folder filter chips + rename/delete bar, responsive 1/2/3-col Routine Cards grid with `Start`, `Edit`, `Duplicate`, `Delete`)
   - Built `app/routine/[id].tsx` (Routine Builder: name, folder, notes, exercise reordering, per-exercise rest timer & notes, tappable Set Type badge `W`/`N`/`D`/`F`, Weight/Reps/RPE inputs; Mobile Modal `ExercisePicker` / Desktop `>= 768px` Split-pane `ExercisePicker` + `CustomExerciseModal`), registered in `app/_layout.tsx`
   - Verified with `npx tsc --noEmit` (0 errors)
+- [x] Completed **Step 2.3 (Active Workout Logger — Core In-Gym UX)**:
+  - Created `src/services/workoutService.ts` (`convertWeight`, `formatPreviousSet`, `calculateDraftMetrics`, `formatDuration`, `getPreviousPerformancesMap`, `buildDraftFromRoutine`, `commitActiveWorkout`)
+  - Created `src/stores/useActiveWorkoutStore.ts` with automatic persistence to `active_workout_draft`, previous set auto-fill, per-exercise `kg`/`lbs` conversion, set type cycling (`normal`/`warmup`/`dropset`/`failure`), and `finishWorkout`/`discardWorkout`
+  - Created `src/components/workout/` (`SetTypeBadge.tsx`, `SetRow.tsx`, `ExerciseCard.tsx`) with 44×44dp checkmark touch target, `selectTextOnFocus`, and tappable `Previous` fill
+  - Built `app/workout/active.tsx` (Elapsed timer, live Volume/Sets bar, Finish Summary Modal, Discard confirmation, Add Exercise modal) and registered in `app/_layout.tsx`
+  - Wired `MiniWorkoutBar` in `app/(tabs)/_layout.tsx`, draft hydration in `app/_layout.tsx`, and `Start Empty Workout` / `Start Routine` in `app/(tabs)/index.tsx`
+  - Note: `npx tsc --noEmit` reports 0 errors in all Step 2.3 files (5 pre-existing `'/(tabs)/'` typed-route errors remain in `app/(auth)/login.tsx`, `app/(tabs)/_layout.tsx`, and `app/_layout.tsx` after Metro regenerated `.expo/types/router.d.ts`)
+- [x] Completed **Step 2.4 (Automatic Rest Timer & Plate Calculator)**:
+  - Created `src/lib/notifications.ts` — Timestamp-based Rest Timer notification scheduling (`expo-notifications` with Android High-priority `rest-timer` channel) + Web Audio 2-tone chime and Browser Notification fallback on Expo Web
+  - Created `src/components/workout/RestTimerBar.tsx` — Sticky countdown bar with progress indicator and `-15s` / `+15s` / `Skip` controls
+  - Created `src/utils/plateCalculator.ts` — Exact centi-unit plate calculation per side (`kg` & `lbs`) and standard IPF-inspired plate colors
+  - Created `src/components/workout/PlateCalculatorModal.tsx` — Target weight stepper, barbell presets, visual barbell plate diagram, per-side breakdown, and `Use Weight` action
+  - Wired Rest Timer actions (`adjustRestTimer`, `skipRestTimer`, `completeRestTimer`, notification scheduling on `toggleSetCompleted`) into `src/stores/useActiveWorkoutStore.ts`, `ExerciseCard.tsx`, and `app/workout/active.tsx`
+  - Verified with `npx tsc --noEmit` (0 errors in all Step 2.4 files)
+- [x] Completed **Step 2.5 (Workout History, Settings & Data Portability JSON/CSV)**:
+  - Created `src/services/historyService.ts` (`listWorkouts`, `getWorkoutWithDetails`, `updateWorkoutDetails`, `deleteWorkout`, `saveWorkoutAsRoutine`)
+  - Created `src/components/history/WorkoutDetailView.tsx` (view/edit sets & notes, `Save as Routine`, `Delete`)
+  - Built `app/(tabs)/history.tsx` (Master-Detail on Desktop `>= 768px`, list → `/history/[id]` on Mobile) and `app/history/[id].tsx` (registered in `app/_layout.tsx`)
+  - Created `src/services/portabilityService.ts` (`exportAllDataAsJson`, `exportWorkoutsAsCsv`, `importFromJson`, `importFromCsv` with Hevy CSV mapping, `shareOrDownloadExport`)
+  - Built full `app/(tabs)/settings.tsx` (Theme toggle, Default Unit `kg`/`lbs`, Default Rest Timer, Barbell & Available Plates editor, Cloud Sync, JSON/CSV Import & Export, Account Sign In / Log Out)
+- [x] Completed **UX & Content Enhancements (Workout & Exercises Tabs)**:
+  - **2-Column Anatomical Muscle Selector (`ExercisePicker.tsx`, `MuscleGroupIcon.tsx`, `assets/muscles/*.jpg`)**: Grouped into Upper Body / Lower Body / Other with realistic 3D anatomical thumbnails highlighted in orange (`#F97316`), plus muscle-grouped `SectionList` & fixed filter chip sizing on Web
+  - **Per-Set Warm-up Rest Timer (`routine_sets.rest_seconds`, `workout_sets.rest_seconds`)**: Added inline `Warm-up Rest (s)` input for `W` sets in Routine Builder (`app/routine/[id].tsx`) and Active Workout (`SetRow.tsx`, `useActiveWorkoutStore.ts`), with SQLite v2 migration & `supabase/migrations/0002_set_rest_seconds.sql`
+  - **Thai Exercise Instructions (`seedExercises.json`, `seedService.ts`)**: Translated all 85 foundational exercise instructions to Thai with automatic local DB sync on startup
+  - **Exercise Motion Preview (`ExerciseMotionPreview.tsx`, `ExerciseDetailView.tsx`)**: Added animated movement pattern preview + target muscle anatomy + `media_url` support with Play/Pause toggle
 
 ## Key Decisions & Files Changed
 - **Updated `docs/01_BRIEF.md`:** Finalized LiftOS brief (Hevy-inspired personal workout tracker).
@@ -71,7 +96,7 @@
   - `src/components/layout/MiniWorkoutBar.tsx` — Mini workout bar component
 
 ## In Progress / Next Step
-- [ ] Start **Implementation Phase 2 — Step 2.3 (Active Workout Logger — Core In-Gym UX)**: Read `STATUS.md`, `docs/02_DESIGN.md` (Section 2.2, Section 3.2 #4, Section 4.2 #7–9), and `docs/03_TASKS.md` (Step 2.3), then create `src/stores/useActiveWorkoutStore.ts` (with `active_workout_draft` auto-save), `src/services/workoutService.ts` (Previous lookup, kg/lbs conversion, volume calculation), `app/workout/active.tsx`, `src/components/workout/` (`ExerciseCard`, `SetRow`, `SetTypeBadge`), and wire `MiniWorkoutBar` + `Start Empty Workout` / `Start Routine` buttons.
+- [ ] Start **Phase 3 — Step 3.1 (Testing & Verification)** or polish/UI adjustments (e.g., Thai/English language switcher, visual tweaks on Web) per user request.
 
 ## Key Files
 - `GEMINI.md` — Global project rules for Antigravity

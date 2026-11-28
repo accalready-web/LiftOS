@@ -1,22 +1,24 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ActivityIndicator,
-  FlatList,
   Pressable,
   ScrollView,
+  SectionList,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
-import { Plus, Search, X } from 'lucide-react-native';
+import { ArrowLeft, Plus, Search, X } from 'lucide-react-native';
 
 import {
   EQUIPMENT_TYPES,
   formatEquipmentLabel,
   formatMuscleLabel,
   MUSCLE_GROUPS,
+  MUSCLE_SECTIONS,
 } from '@/constants/exercises';
+import { MuscleGroupIcon } from './MuscleGroupIcon';
 import {
   FontSize,
   FontWeight,
@@ -58,6 +60,29 @@ export function ExercisePicker({
 }: ExercisePickerProps) {
   const theme = useSettingsStore((s) => s.theme);
   const colors = getColors(theme);
+
+  const showMuscleGrid =
+    selectedMuscle === 'all' &&
+    selectedEquipment === 'all' &&
+    searchQuery.trim().length === 0;
+
+  const sections = useMemo(() => {
+    const grouped = new Map<MuscleGroup, Exercise[]>();
+    for (const ex of exercises) {
+      const list = grouped.get(ex.primary_muscle);
+      if (list) {
+        list.push(ex);
+      } else {
+        grouped.set(ex.primary_muscle, [ex]);
+      }
+    }
+
+    return MUSCLE_GROUPS.flatMap((m) => {
+      const data = grouped.get(m.value);
+      if (!data || data.length === 0) return [];
+      return [{ muscle: m.value, title: m.label, data }];
+    });
+  }, [exercises]);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -159,17 +184,107 @@ export function ExercisePicker({
         ))}
       </ScrollView>
 
-      {/* Exercise List */}
+      {/* Selected Muscle Back Bar */}
+      {selectedMuscle !== 'all' ? (
+        <Pressable
+          onPress={() => onChangeMuscle('all')}
+          style={[
+            styles.backBar,
+            {
+              borderBottomColor: colors.border,
+              backgroundColor: colors.surface,
+            },
+          ]}
+        >
+          <ArrowLeft size={16} color={colors.primary} />
+          <Text style={[styles.backBarText, { color: colors.primary }]}>
+            All Muscle Groups
+          </Text>
+          <Text style={[styles.backBarCurrent, { color: colors.textPrimary }]}>
+            · {formatMuscleLabel(selectedMuscle)}
+          </Text>
+        </Pressable>
+      ) : null}
+
+      {/* Muscle Grid OR Exercise List */}
       {isLoading ? (
         <View style={styles.centerState}>
           <ActivityIndicator color={colors.primary} />
         </View>
+      ) : showMuscleGrid ? (
+        <ScrollView
+          contentContainerStyle={styles.gridScrollContent}
+          keyboardShouldPersistTaps="handled"
+        >
+          {MUSCLE_SECTIONS.map((sec) => (
+            <View key={sec.title} style={styles.gridSection}>
+              <Text
+                style={[styles.gridSectionTitle, { color: colors.textPrimary }]}
+              >
+                {sec.title}
+              </Text>
+              <View style={styles.gridWrap}>
+                {sec.muscles.map((m) => (
+                  <Pressable
+                    key={m.value}
+                    onPress={() => onChangeMuscle(m.value)}
+                    style={({ pressed }) => [
+                      styles.muscleCard,
+                      {
+                        backgroundColor: colors.surface,
+                        borderColor: colors.border,
+                        borderRadius: Layout.radius.lg,
+                        opacity: pressed ? 0.85 : 1,
+                      },
+                    ]}
+                  >
+                    <MuscleGroupIcon muscle={m.value} size={46} />
+                    <Text
+                      style={[
+                        styles.muscleCardLabel,
+                        { color: colors.textPrimary },
+                      ]}
+                      numberOfLines={2}
+                    >
+                      {m.label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ))}
+        </ScrollView>
       ) : (
-        <FlatList
-          data={exercises}
+        <SectionList
+          sections={sections}
           keyExtractor={(item) => item.id}
+          stickySectionHeadersEnabled={false}
           contentContainerStyle={styles.listContent}
           keyboardShouldPersistTaps="handled"
+          renderSectionHeader={({ section }) => (
+            <View style={styles.sectionHeader}>
+              <Text
+                style={[styles.sectionHeaderText, { color: colors.textSecondary }]}
+              >
+                {section.title}
+              </Text>
+              <View
+                style={[
+                  styles.sectionCountBadge,
+                  { backgroundColor: colors.surfaceElevated },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.sectionCountText,
+                    { color: colors.textSecondary },
+                  ]}
+                >
+                  {section.data.length}
+                </Text>
+              </View>
+            </View>
+          )}
           ListEmptyComponent={
             <View style={styles.centerState}>
               <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
@@ -334,24 +449,98 @@ const styles = StyleSheet.create({
   },
   chipScroll: {
     flexGrow: 0,
+    flexShrink: 0,
+    minHeight: 40,
   },
   chipContainer: {
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.xs,
     gap: Spacing.xs,
+    alignItems: 'center',
   },
   chip: {
     borderWidth: 1,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs + 2,
+    height: 32,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   chipText: {
     fontSize: FontSize.xs,
     fontWeight: FontWeight.medium,
+    lineHeight: 16,
   },
   listContent: {
     padding: Spacing.lg,
     gap: Spacing.sm,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.xs,
+  },
+  sectionHeaderText: {
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.bold,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+  },
+  sectionCountBadge: {
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+    borderRadius: Layout.radius.full,
+  },
+  sectionCountText: {
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.semibold,
+  },
+  backBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    borderBottomWidth: 1,
+  },
+  backBarText: {
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
+  },
+  backBarCurrent: {
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
+  },
+  gridScrollContent: {
+    padding: Spacing.lg,
+    gap: Spacing.xl,
+  },
+  gridSection: {
+    gap: Spacing.md,
+  },
+  gridSectionTitle: {
+    fontSize: FontSize.lg,
+    fontWeight: FontWeight.bold,
+  },
+  gridWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+  },
+  muscleCard: {
+    width: '48.5%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    padding: Spacing.md,
+    borderWidth: 1,
+    minHeight: 72,
+  },
+  muscleCardLabel: {
+    flex: 1,
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
   },
   row: {
     flexDirection: 'row',

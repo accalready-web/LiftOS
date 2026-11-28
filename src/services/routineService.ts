@@ -33,6 +33,7 @@ export interface SaveRoutineSetInput {
   target_reps: number | null;
   target_reps_max: number | null;
   target_rpe: number | null;
+  rest_seconds?: number | null;
 }
 
 export interface SaveRoutineExerciseInput {
@@ -312,6 +313,7 @@ export async function saveRoutineWithDetails(
         target_reps: setInput.target_reps,
         target_reps_max: setInput.target_reps_max,
         target_rpe: setInput.target_rpe,
+        rest_seconds: setInput.rest_seconds ?? null,
         created_at: prevSet?.created_at ?? now,
         updated_at: now,
         deleted_at: null,
@@ -352,6 +354,7 @@ export async function duplicateRoutine(
         target_reps: s.target_reps,
         target_reps_max: s.target_reps_max,
         target_rpe: s.target_rpe,
+        rest_seconds: s.rest_seconds ?? null,
       })),
     })),
   });

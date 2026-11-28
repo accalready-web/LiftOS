@@ -104,6 +104,7 @@ export interface RoutineSet extends SyncMetadataFields {
   target_reps: number | null;
   target_reps_max: number | null;
   target_rpe: number | null;
+  rest_seconds?: number | null;
 }
 
 export interface Workout extends SyncMetadataFields {
@@ -139,6 +140,7 @@ export interface WorkoutSet extends SyncMetadataFields {
   weight: number;
   reps: number;
   rpe: number | null;
+  rest_seconds?: number | null;
   is_completed: boolean;
   completed_at: string | null;
 }
@@ -152,6 +154,7 @@ export interface ActiveWorkoutDraftSet {
   weight: string;
   reps: string;
   rpe: string;
+  rest_seconds?: string;
   is_completed: boolean;
   completed_at: string | null;
 }

@@ -6,20 +6,54 @@ export interface OptionItem<T extends string> {
 }
 
 export const MUSCLE_GROUPS: OptionItem<MuscleGroup>[] = [
-  { value: 'chest', label: 'Chest' },
-  { value: 'back', label: 'Back' },
-  { value: 'shoulders', label: 'Shoulders' },
-  { value: 'quads', label: 'Quads' },
-  { value: 'hamstrings', label: 'Hamstrings' },
-  { value: 'glutes', label: 'Glutes' },
+  { value: 'core', label: 'Abdominals' },
   { value: 'biceps', label: 'Biceps' },
-  { value: 'triceps', label: 'Triceps' },
-  { value: 'core', label: 'Core' },
-  { value: 'calves', label: 'Calves' },
+  { value: 'chest', label: 'Chest' },
   { value: 'forearms', label: 'Forearms' },
+  { value: 'back', label: 'Back & Lats' },
+  { value: 'shoulders', label: 'Shoulders' },
+  { value: 'triceps', label: 'Triceps' },
+  { value: 'calves', label: 'Calves' },
+  { value: 'glutes', label: 'Glutes' },
+  { value: 'hamstrings', label: 'Hamstrings' },
+  { value: 'quads', label: 'Quadriceps' },
   { value: 'full_body', label: 'Full Body' },
   { value: 'cardio', label: 'Cardio' },
   { value: 'other', label: 'Other' },
+];
+
+export interface MuscleSection {
+  title: string;
+  muscles: OptionItem<MuscleGroup>[];
+}
+
+export const MUSCLE_SECTIONS: MuscleSection[] = [
+  {
+    title: 'Upper Body',
+    muscles: MUSCLE_GROUPS.filter((m) =>
+      [
+        'core',
+        'biceps',
+        'chest',
+        'forearms',
+        'back',
+        'shoulders',
+        'triceps',
+      ].includes(m.value),
+    ),
+  },
+  {
+    title: 'Lower Body',
+    muscles: MUSCLE_GROUPS.filter((m) =>
+      ['calves', 'glutes', 'hamstrings', 'quads'].includes(m.value),
+    ),
+  },
+  {
+    title: 'Other & Conditioning',
+    muscles: MUSCLE_GROUPS.filter((m) =>
+      ['full_body', 'cardio', 'other'].includes(m.value),
+    ),
+  },
 ];
 
 export const EQUIPMENT_TYPES: OptionItem<EquipmentType>[] = [
