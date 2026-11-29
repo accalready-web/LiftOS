@@ -21,6 +21,7 @@ import {
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { RestDurationInputs } from '@/components/common/RestDurationInputs';
 import { CustomExerciseModal } from '@/components/exercise/CustomExerciseModal';
 import { ExercisePicker } from '@/components/exercise/ExercisePicker';
 import {
@@ -673,11 +674,12 @@ export default function RoutineBuilderScreen() {
                               { color: colors.textSecondary },
                             ]}
                           >
-                            Rest (s)
+                            Rest
                           </Text>
-                          <TextInput
-                            value={item.restSeconds}
-                            onChangeText={(val) =>
+                          <RestDurationInputs
+                            valueSeconds={item.restSeconds}
+                            defaultSeconds={defaultRestSeconds}
+                            onChangeSeconds={(val) =>
                               setDraftExercises((prev) =>
                                 prev.map((e) =>
                                   e.localKey === item.localKey
@@ -686,18 +688,6 @@ export default function RoutineBuilderScreen() {
                                 ),
                               )
                             }
-                            keyboardType="numeric"
-                            placeholder={String(defaultRestSeconds)}
-                            placeholderTextColor={colors.textSecondary}
-                            style={[
-                              styles.restInput,
-                              {
-                                backgroundColor: colors.background,
-                                borderColor: colors.border,
-                                color: colors.textPrimary,
-                                borderRadius: Layout.radius.sm,
-                              },
-                            ]}
                           />
                         </View>
                         <TextInput
@@ -894,27 +884,20 @@ export default function RoutineBuilderScreen() {
                                     { color: colors.textSecondary },
                                   ]}
                                 >
-                                  Warm-up Rest (s):
+                                  Warm-up Rest:
                                 </Text>
-                                <TextInput
-                                  value={s.restSeconds}
-                                  onChangeText={(val) =>
+                                <RestDurationInputs
+                                  compact
+                                  valueSeconds={s.restSeconds}
+                                  defaultSeconds={
+                                    parseNullableInt(item.restSeconds) ??
+                                    defaultRestSeconds
+                                  }
+                                  onChangeSeconds={(val) =>
                                     handleUpdateSet(item.localKey, s.localKey, {
                                       restSeconds: val,
                                     })
                                   }
-                                  keyboardType="number-pad"
-                                  placeholder={item.restSeconds || '90'}
-                                  placeholderTextColor={colors.textSecondary}
-                                  style={[
-                                    styles.warmupRestInput,
-                                    {
-                                      backgroundColor: colors.background,
-                                      borderColor: colors.border,
-                                      color: colors.textPrimary,
-                                      borderRadius: Layout.radius.sm,
-                                    },
-                                  ]}
                                 />
                               </View>
                             ) : null}

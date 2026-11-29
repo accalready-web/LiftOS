@@ -73,7 +73,8 @@
   - **2-Column Anatomical Muscle Selector (`ExercisePicker.tsx`, `MuscleGroupIcon.tsx`, `assets/muscles/*.jpg`)**: Grouped into Upper Body / Lower Body / Other with realistic 3D anatomical thumbnails highlighted in orange (`#F97316`), plus muscle-grouped `SectionList` & fixed filter chip sizing on Web
   - **Per-Set Warm-up Rest Timer (`routine_sets.rest_seconds`, `workout_sets.rest_seconds`)**: Added inline `Warm-up Rest (s)` input for `W` sets in Routine Builder (`app/routine/[id].tsx`) and Active Workout (`SetRow.tsx`, `useActiveWorkoutStore.ts`), with SQLite v2 migration & `supabase/migrations/0002_set_rest_seconds.sql`
   - **Thai Exercise Instructions (`seedExercises.json`, `seedService.ts`)**: Translated all 85 foundational exercise instructions to Thai with automatic local DB sync on startup
-  - **Exercise Motion Preview (`ExerciseMotionPreview.tsx`, `ExerciseDetailView.tsx`)**: Added animated movement pattern preview + target muscle anatomy + `media_url` support with Play/Pause toggle
+  - **Exercise Motion Preview (`ExerciseMotionPreview.tsx`, `ExerciseDetailView.tsx`, `exerciseVideos.ts`)**: Added side-by-side 3D anatomical target muscle + looping local MP4 videos (Abdominals pack, 89 total exercises) & 2-frame real demo photos (`free-exercise-db`)
+  - **Rest & Hub Polish (`RestDurationInputs.tsx`, `app/(tabs)/index.tsx`, `app/routine/[id].tsx`, `SetRow.tsx`, `ExerciseCard.tsx`)**: Split rest timer inputs into `min : sec`, displayed per-set rest times in Active Workout, removed `Start Empty Workout`, styled `All Muscle Groups` back pill button, and removed `Default` button from `Weight Unit Override`
 
 ## Key Decisions & Files Changed
 - **Updated `docs/01_BRIEF.md`:** Finalized LiftOS brief (Hevy-inspired personal workout tracker).

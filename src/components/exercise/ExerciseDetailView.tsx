@@ -202,21 +202,25 @@ export function ExerciseDetailView({
           Weight Unit Override
         </Text>
         <Text style={[styles.sectionSub, { color: colors.textSecondary }]}>
-          Current app default: {defaultUnit.toUpperCase()}
+          App Settings default: {defaultUnit.toUpperCase()}
         </Text>
         <View style={styles.segmentedRow}>
           {(
             [
-              { value: null, label: `Default (${defaultUnit})` },
               { value: 'kg', label: 'kg' },
               { value: 'lbs', label: 'lbs' },
             ] as const
           ).map((opt) => {
-            const active = exercise.preferred_weight_unit === opt.value;
+            const effectiveUnit = exercise.preferred_weight_unit ?? defaultUnit;
+            const active = effectiveUnit === opt.value;
             return (
               <Pressable
-                key={String(opt.value)}
-                onPress={() => void onChangePreferredUnit(opt.value)}
+                key={opt.value}
+                onPress={() =>
+                  void onChangePreferredUnit(
+                    opt.value === defaultUnit ? null : opt.value,
+                  )
+                }
                 style={[
                   styles.segmentBtn,
                   {

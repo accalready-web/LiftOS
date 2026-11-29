@@ -1,43 +1,39 @@
 # LiftOS — Handoff Summary
 
-> **อัปเดตล่าสุด:** 2026-11-28 | **Phase:** `Phase 2 Complete (Step 2.1–2.5 Done) → Phase 3 / Polish Ready`
+> **อัปเดตล่าสุด:** 2026-11-29 | **Phase:** `Phase 2 + UX Polish Complete → Video Mapping / Phase 3 Ready`
 
 ## 1. เป้าหมายและงานถัดไป (Goal & Next Action)
 - **เป้าหมาย:** พัฒนา **LiftOS** (Offline-First Workout Tracker ด้วย Expo + Supabase) ตามแผน `docs/03_TASKS.md`
-- **งานถัดไป (เลือกตามความต้องการผู้ใช้):**
-  - **ตัวเลือก A (ปรับแต่ง UI/ภาษา):** เพิ่มระบบสลับภาษา ไทย/อังกฤษ (ผู้ใช้สอบถามไว้) และแก้ TypeScript typed-route `'/(tabs)/'` → `'/'` ใน `app/(auth)/login.tsx`, `app/(tabs)/_layout.tsx`, `app/_layout.tsx`
-  - **ตัวเลือก B (Phase 3 — Testing & Polish):** ทำ `docs/03_TASKS.md` Step 3.1–3.3 (Automated tests, UX/Offline/Sync verification, และ Build `.apk` ด้วย EAS)
+- **งานถัดไป (ทำทันทีเมื่อเปิดแชทใหม่):**
+  1. **สแกนและผูกวิดีโอใหม่ใน `assets/motions/`:** ผู้ใช้วางไฟล์ `.mp4` เพิ่มเติมไว้ใน `assets/motions/abdominals/`, `assets/motions/chest/`, `assets/motions/Lats/`, `assets/motions/Neck/`, `assets/motions/Traps/` แล้ว ให้สแกนจับคู่/เพิ่มท่าพร้อมคำแนะนำภาษาไทยลง `src/constants/seedExercises.json` และ `src/constants/exerciseVideos.ts`
+  2. **(ถ้าผู้ใช้ต้องการ)** แก้ TS2345 `'/(tabs)/'` → `'/'` ใน `app/(auth)/login.tsx`, `app/(tabs)/_layout.tsx`, `app/_layout.tsx` และเริ่ม Phase 3 (`docs/03_TASKS.md` Step 3.1–3.3)
 
 ## 2. ไฟล์ที่แก้ไขล่าสุด (Recent Changes)
 > รัน `git status` หรือ `git diff` เพื่อตรวจดูสถานะไฟล์จริงก่อนเริ่มงาน
 
-- `src/services/workoutService.ts` — คำนวณ Volume/Sets, แปลง `kg`/`lbs`, ดึง `Previous` performance, `buildDraftFromRoutine`, `commitActiveWorkout`
-- `src/stores/useActiveWorkoutStore.ts` — จัดการ Active Workout + Auto-save ลง `active_workout_draft` + ควบคุม Rest Timer & Notification
-- `src/components/workout/{SetTypeBadge,SetRow,ExerciseCard}.tsx` — ตารางบันทึก Set แบบกดมือเดียวในยิม (ปุ่ม `✓` 44×44, แตะ `Previous` เพื่อกรอกค่าเดิม, เปิด Plate Calc)
-- `app/workout/active.tsx` — หน้า Active Workout Logger (Elapsed timer, Live Volume/Sets, Finish Summary Modal, Discard, Add Exercise)
-- `src/lib/notifications.ts` & `src/components/workout/RestTimerBar.tsx` — นับถอยหลังเวลาพักแบบอ้างอิง Timestamp + Android Notification Channel + Web Audio/Notification + `-15s`/`+15s`/`Skip`
-- `src/utils/plateCalculator.ts` & `src/components/workout/PlateCalculatorModal.tsx` — คำนวณแผ่นน้ำหนักต่อข้าง (`kg`/`lbs`) + แสดงภาพแผ่นสีมาตรฐาน
-- `src/services/historyService.ts` & `src/components/history/WorkoutDetailView.tsx` — ดู/แก้ไข/ลบประวัติการซ้อม + `Save as Routine`
-- `app/(tabs)/history.tsx` & `app/history/[id].tsx` — หน้า History (Master-Detail บน Desktop Web / List → Detail บน Mobile)
-- `src/services/portabilityService.ts` — Export JSON/CSV และ Import JSON / Hevy CSV
-- `app/(tabs)/settings.tsx` — หน้าตั้งค่าครบชุด (Theme, Unit, Rest Timer, Barbell/Plates, Sync, Import/Export, Account)
-- `app/_layout.tsx`, `app/(tabs)/_layout.tsx`, `app/(tabs)/index.tsx` — เชื่อม `MiniWorkoutBar`, Draft hydration, ปุ่ม `Start Empty Workout` / `Start Routine` และลงทะเบียน route `workout/active`, `history/[id]`
-- `STATUS.md` — อัปเดตสถานะ Phase 2 เสร็จสมบูรณ์แล้ว
+- `src/components/common/RestDurationInputs.tsx` — คอมโพเนนต์กรอกเวลาพักแบบ 2 ช่อง (`นาที` : `วินาที`) และตัวจัดรูปแบบ `formatRestClock`
+- `src/components/exercise/MuscleGroupIcon.tsx` & `assets/muscles/*.jpg` — ภาพกายวิภาค 3D แบบวงกลมไฮไลต์มัดกล้ามเนื้อสีส้ม (`#F97316`) 12 ส่วน
+- `src/components/exercise/ExercisePicker.tsx` — การ์ดเลือกมัดกล้ามเนื้อ 2 คอลัมน์ (Upper Body / Lower Body / Other), จัดหมวด `SectionList`, แก้แถบปุ่มกรอง, และปรับปุ่ม `All Muscle Groups` เป็นปุ่ม Pill
+- `src/components/exercise/ExerciseDetailView.tsx` — ตัดปุ่ม `Default` ใน Weight Unit Override ออก (เหลือ `kg` / `lbs` ตาม Settings) และเชื่อม `ExerciseMotionPreview`
+- `src/components/exercise/ExerciseMotionPreview.tsx` & `src/constants/exerciseVideos.ts` — แสดงภาพ 3D กล้ามเนื้อเป้าหมายคู่กับวิดีโอ `.mp4` วนลูป (หรือภาพสาธิต 2 จังหวะจาก `free-exercise-db`)
+- `src/constants/seedExercises.json` & `src/services/seedService.ts` — แปลคำแนะนำ 89 ท่าเป็นภาษาไทย + ลิงก์ภาพ `free-exercise-db` และอัปเดตลง Local DB อัตโนมัติ
+- `app/(tabs)/index.tsx` — ตัดปุ่ม `Start Empty Workout` ออก
+- `app/routine/[id].tsx`, `src/components/workout/{SetRow,ExerciseCard}.tsx`, `src/stores/useActiveWorkoutStore.ts`, `src/services/{routineService,workoutService}.ts`, `src/lib/storage/{migrations,sqlite.native}.ts`, `supabase/migrations/0002_set_rest_seconds.sql` — เพิ่มเวลาพักแยกเฉพาะเซ็ต `W`, แสดงเวลาพักทุกเซ็ตใน Start Routine, และใช้ช่อง `นาที : วินาที`
+- `STATUS.md` — อัปเดตความคืบหน้าล่าสุดแล้ว
 
 ## 3. สถานะการรันและ Build (App & Build Status)
-- **ผ่านแล้ว:** Planning (Phase 01–03) + Phase 1 (Step 1.1–1.4) + Phase 2 (Step 2.1–2.5)
 - **Expo Web:** รันทดสอบได้ด้วย `npx expo start --web` (`http://localhost:8081`)
-- **Static Check:** `npx tsc --noEmit` ผ่าน 0 errors ในไฟล์ใหม่ของ Step 2.3–2.5 ทั้งหมด (มี error เดิม 5 จุดเรื่อง `'/(tabs)/'` ใน `login.tsx`, `(tabs)/_layout.tsx`, `_layout.tsx` หลัง Metro สร้าง `.expo/types/router.d.ts` ใหม่)
+- **Static Check:** `npx tsc --noEmit` ผ่าน 0 errors ในไฟล์ที่แก้ไขทั้งหมด (คงเหลือ TS2345 เดิม 5 จุดเรื่อง `'/(tabs)/'` ใน `login.tsx`, `(tabs)/_layout.tsx`, `_layout.tsx`)
 
 ## 4. สิ่งที่ต้องเช็คในเครื่องใหม่ (Machine & Env Checklist)
 - รัน `npm install` หากยังไม่มี `node_modules`
 - สร้างไฟล์ `.env` (เฉพาะเมื่อต้องการเชื่อมต่อ Supabase Cloud Sync) โดยระบุคีย์:
   - `EXPO_PUBLIC_SUPABASE_URL`
   - `EXPO_PUBLIC_SUPABASE_ANON_KEY`
-- เครื่องมือ: Node.js (สำหรับ Expo SDK 58 / React Native 0.88 / TS 6.0) และ EAS CLI หากจะ build `.apk`
+- เครื่องมือ: Node.js (Expo SDK 58 / React Native 0.88 / TS 6.0) และ EAS CLI หากจะ build `.apk`
 
 ## 5. บั๊กและข้อควรระวัง (Known Issues & Gotchas)
-- **Expo Typed Routes:** Metro ที่รัน `--web` สร้าง `.expo/types/router.d.ts` ให้ใช้ `'/'` แทน `'/(tabs)/'` จึงเกิด TS2345 ในไฟล์เก่า 3 ไฟล์ (`login.tsx`, `(tabs)/_layout.tsx`, `_layout.tsx`)
-- **Settings Store Key:** ใช้ชื่อ `defaultWeightUnit` (camelCase) ไม่ใช่ `default_weight_unit`
-- **System Exercises FK:** ท่าพื้นฐานใน `seedExercises.json` ใช้ `user_id: null` และ `sync_status: 'synced'` เพื่อไม่ให้ติด RLS ตอน Push
+- **Expo Typed Routes:** Metro `--web` สร้าง `.expo/types/router.d.ts` ให้ใช้ `'/'` แทน `'/(tabs)/'` จึงเกิด TS2345 ในไฟล์เก่า 3 ไฟล์
+- **SQLite Migration:** Local DB อยู่ที่ `CURRENT_DB_VERSION = 2` (เพิ่ม `rest_seconds` ใน `routine_sets` และ `workout_sets`); อย่าลืมรัน `supabase/migrations/0002_set_rest_seconds.sql` บน Supabase ด้วยเมื่อเปิด Sync
+- **Video Assets:** ไฟล์ `.mp4` ใน `assets/motions/` ยังเล่นผ่าน `<video>` บน Web; บน Android Native ต้องเพิ่ม `expo-video` เมื่อถึงขั้น Build `.apk`
 - **PowerShell:** เครื่อง Windows ใช้ PowerShell 5.1 ที่ไม่รองรับ `&&` ให้ใช้ `;` แทนเมื่อต่อคำสั่ง

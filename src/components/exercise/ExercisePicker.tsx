@@ -186,24 +186,47 @@ export function ExercisePicker({
 
       {/* Selected Muscle Back Bar */}
       {selectedMuscle !== 'all' ? (
-        <Pressable
-          onPress={() => onChangeMuscle('all')}
+        <View
           style={[
             styles.backBar,
             {
               borderBottomColor: colors.border,
-              backgroundColor: colors.surface,
+              backgroundColor: colors.background,
             },
           ]}
         >
-          <ArrowLeft size={16} color={colors.primary} />
-          <Text style={[styles.backBarText, { color: colors.primary }]}>
-            All Muscle Groups
-          </Text>
-          <Text style={[styles.backBarCurrent, { color: colors.textPrimary }]}>
-            · {formatMuscleLabel(selectedMuscle)}
-          </Text>
-        </Pressable>
+          <Pressable
+            onPress={() => onChangeMuscle('all')}
+            style={({ pressed }) => [
+              styles.backButton,
+              {
+                backgroundColor: colors.surfaceElevated,
+                borderColor: colors.border,
+                borderRadius: Layout.radius.full,
+                opacity: pressed ? 0.8 : 1,
+              },
+            ]}
+          >
+            <ArrowLeft size={15} color={colors.primary} />
+            <Text style={[styles.backBarText, { color: colors.primary }]}>
+              All Muscle Groups
+            </Text>
+          </Pressable>
+
+          <View
+            style={[
+              styles.currentMusclePill,
+              {
+                backgroundColor: `${colors.primary}1A`,
+                borderRadius: Layout.radius.full,
+              },
+            ]}
+          >
+            <Text style={[styles.backBarCurrent, { color: colors.primary }]}>
+              {formatMuscleLabel(selectedMuscle)}
+            </Text>
+          </View>
+        </View>
       ) : null}
 
       {/* Muscle Grid OR Exercise List */}
@@ -499,18 +522,31 @@ const styles = StyleSheet.create({
   backBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.xs,
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
     borderBottomWidth: 1,
   },
+  backButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    borderWidth: 1,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs + 2,
+  },
+  currentMusclePill: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs + 2,
+  },
   backBarText: {
-    fontSize: FontSize.sm,
+    fontSize: FontSize.xs,
     fontWeight: FontWeight.semibold,
   },
   backBarCurrent: {
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.semibold,
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.bold,
   },
   gridScrollContent: {
     padding: Spacing.lg,

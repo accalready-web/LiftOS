@@ -228,25 +228,10 @@ export default function WorkoutHubScreen() {
               Workout
             </Text>
             <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-              Start a quick session or launch a planned routine
+              Launch a planned routine or create a new one
             </Text>
           </View>
         </View>
-
-        {/* Quick Start Empty Workout */}
-        <Pressable
-          onPress={() => void launchWorkout()}
-          style={[
-            styles.emptyWorkoutBtn,
-            {
-              backgroundColor: colors.primary,
-              borderRadius: Layout.radius.lg,
-            },
-          ]}
-        >
-          <Play size={18} color="#FFFFFF" fill="#FFFFFF" />
-          <Text style={styles.emptyWorkoutText}>Start Empty Workout</Text>
-        </Pressable>
 
         {/* Routines Section Header */}
         <View style={styles.sectionHeader}>

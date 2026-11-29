@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ArrowDown, ArrowUp, Calculator, Plus, Trash2 } from 'lucide-react-native';
 
+import { formatRestClock } from '@/components/common/RestDurationInputs';
 import { formatEquipmentLabel, formatMuscleLabel } from '@/constants/exercises';
 import {
   FontSize,
@@ -87,7 +88,8 @@ export function ExerciseCard({
           </Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
             {formatMuscleLabel(exercise.primary_muscle)} •{' '}
-            {formatEquipmentLabel(exercise.equipment)}
+            {formatEquipmentLabel(exercise.equipment)} • Rest{' '}
+            {formatRestClock(exercise.rest_seconds ?? 90)}
           </Text>
         </View>
 

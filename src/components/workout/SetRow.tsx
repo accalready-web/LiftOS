@@ -1,6 +1,11 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Check, X } from 'lucide-react-native';
+import { Check, Timer, X } from 'lucide-react-native';
+
+import {
+  formatRestClock,
+  RestDurationInputs,
+} from '@/components/common/RestDurationInputs';
 
 import {
   FontSize,
@@ -199,31 +204,25 @@ export function SetRow({
 
       {setItem.set_type === 'warmup' ? (
         <View style={styles.warmupRestRow}>
+          <Timer size={12} color={colors.textSecondary} />
           <Text style={[styles.warmupRestLabel, { color: colors.textSecondary }]}>
-            Warm-up Rest (s):
+            Warm-up Rest:
           </Text>
-          <TextInput
-            value={setItem.rest_seconds ?? ''}
-            onChangeText={(v) => onChangeField('rest_seconds', v)}
-            placeholder={
-              defaultRestSeconds !== null && defaultRestSeconds !== undefined
-                ? String(defaultRestSeconds)
-                : '90'
-            }
-            placeholderTextColor={colors.textSecondary}
-            keyboardType="number-pad"
-            selectTextOnFocus
-            style={[
-              styles.warmupRestInput,
-              {
-                color: colors.textPrimary,
-                backgroundColor: colors.surfaceElevated,
-                borderColor: colors.border,
-              },
-            ]}
+          <RestDurationInputs
+            compact
+            valueSeconds={setItem.rest_seconds ?? ''}
+            defaultSeconds={defaultRestSeconds ?? 90}
+            onChangeSeconds={(v) => onChangeField('rest_seconds', v)}
           />
         </View>
-      ) : null}
+      ) : (
+        <View style={styles.warmupRestRow}>
+          <Timer size={12} color={colors.textSecondary} />
+          <Text style={[styles.warmupRestLabel, { color: colors.textSecondary }]}>
+            Rest: {formatRestClock(defaultRestSeconds ?? 90)}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }
