@@ -1,7 +1,7 @@
 # LiftOS — Project Status
 
-- **Current Phase:** Implementation - Phase 2: UI & Features Complete (Step 2.5 Done → Phase 3 Ready)
-- **Last Updated:** 2026-11-28
+- **Current Phase:** Phase 3 - Cross-Platform Deployment (Android APK Built + Web Exported)
+- **Last Updated:** 2026-11-30
 
 ## Completed
 - [x] Initialized `LiftOS` project structure for multi-machine Git workflow and phased chats.
@@ -75,6 +75,12 @@
   - **Thai Exercise Instructions (`seedExercises.json`, `seedService.ts`)**: Translated all 85 foundational exercise instructions to Thai with automatic local DB sync on startup
   - **Exercise Motion Preview (`ExerciseMotionPreview.tsx`, `ExerciseDetailView.tsx`, `exerciseVideos.ts`)**: Added side-by-side 3D anatomical target muscle + looping local MP4 videos (Abdominals pack, 89 total exercises) & 2-frame real demo photos (`free-exercise-db`)
   - **Rest & Hub Polish (`RestDurationInputs.tsx`, `app/(tabs)/index.tsx`, `app/routine/[id].tsx`, `SetRow.tsx`, `ExerciseCard.tsx`)**: Split rest timer inputs into `min : sec`, displayed per-set rest times in Active Workout, removed `Start Empty Workout`, styled `All Muscle Groups` back pill button, and removed `Default` button from `Weight Unit Override`
+- [x] Completed **Cross-Platform Mobile Polish & Deployment Prep**:
+  - Installed `expo-video` and updated `ExerciseMotionPreview.tsx` + `ExerciseDetailView.tsx` to full-width clean layout (`contentFit="contain"`, `scale(1.03)` edge crop, top-right Play/Pause button) supporting Web, Android, and iOS
+  - Updated `MuscleGroupIcon.tsx` to `expo-image` and `ExercisePicker.tsx` filter chips to `flexWrap: 'wrap'`
+  - Fixed Android `TextInput` vertical clipping/scrolling in `RestDurationInputs.tsx`, `SetRow.tsx`, and `app/routine/[id].tsx`, and guarded `notifications.ts` / `useActiveWorkoutStore.ts` notification promises with `try/catch`
+  - Configured iOS `bundleIdentifier` (`com.liftos.app`), Web PWA metadata (`app.json`, `app/+html.tsx`), and linked EAS project (`@unclestyle/liftos`)
+  - Exported Web static bundle to `dist/` (`npx expo export --platform web`) and completed Android APK cloud build (`https://expo.dev/accounts/unclestyle/projects/liftos/builds/953f0aaf-a3af-4217-bddf-95a941b6ad50`)
 
 ## Key Decisions & Files Changed
 - **Updated `docs/01_BRIEF.md`:** Finalized LiftOS brief (Hevy-inspired personal workout tracker).

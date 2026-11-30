@@ -98,6 +98,11 @@ export function ExerciseDetailView({
       style={[styles.container, { backgroundColor: colors.background }]}
       contentContainerStyle={styles.content}
     >
+      {/* Full-bleed Motion Preview at Top */}
+      <View style={styles.motionBleed}>
+        <ExerciseMotionPreview exercise={exercise} />
+      </View>
+
       {/* Header */}
       <View style={styles.headerRow}>
         <View style={styles.headerTitleWrap}>
@@ -183,9 +188,6 @@ export function ExerciseDetailView({
           </View>
         ) : null}
       </View>
-
-      {/* Motion Preview */}
-      <ExerciseMotionPreview exercise={exercise} />
 
       {/* Preferred Weight Unit */}
       <View
@@ -366,6 +368,10 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     gap: Spacing.md,
     paddingBottom: Spacing.xxxl,
+  },
+  motionBleed: {
+    marginHorizontal: -Spacing.lg,
+    marginTop: -Spacing.lg,
   },
   headerRow: {
     flexDirection: 'row',

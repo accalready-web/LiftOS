@@ -1,9 +1,10 @@
 import React from 'react';
-import { Image, type ImageSourcePropType, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Image, type ImageSource } from 'expo-image';
 
 import type { MuscleGroup } from '@/types/database';
 
-const MUSCLE_IMAGES: Record<MuscleGroup, ImageSourcePropType> = {
+const MUSCLE_IMAGES: Record<MuscleGroup, ImageSource> = {
   chest: require('../../../assets/muscles/chest.jpg'),
   back: require('../../../assets/muscles/back.jpg'),
   shoulders: require('../../../assets/muscles/shoulders.jpg'),
@@ -43,8 +44,8 @@ export function MuscleGroupIcon({ muscle, size = 48 }: MuscleGroupIconProps) {
     >
       <Image
         source={MUSCLE_IMAGES[muscle] ?? MUSCLE_IMAGES.full_body}
-        style={{ width: size, height: size }}
-        resizeMode="cover"
+        style={{ width: size, height: size, borderRadius: size / 2 }}
+        contentFit="cover"
       />
     </View>
   );
@@ -52,7 +53,7 @@ export function MuscleGroupIcon({ muscle, size = 48 }: MuscleGroupIconProps) {
 
 const styles = StyleSheet.create({
   circle: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

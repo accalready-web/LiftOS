@@ -42,21 +42,25 @@ export async function ensureNotificationPermissions(): Promise<boolean> {
 
   configureNotifications();
 
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync(REST_CHANNEL_ID, {
-      name: 'Rest Timer',
-      importance: Notifications.AndroidImportance.HIGH,
-      sound: 'default',
-      vibrationPattern: [0, 250, 150, 250],
-      enableVibrate: true,
-    });
+  try {
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync(REST_CHANNEL_ID, {
+        name: 'Rest Timer',
+        importance: Notifications.AndroidImportance.HIGH,
+        sound: 'default',
+        vibrationPattern: [0, 250, 150, 250],
+        enableVibrate: true,
+      });
+    }
+
+    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    if (existingStatus === 'granted') return true;
+
+    const { status } = await Notifications.requestPermissionsAsync();
+    return status === 'granted';
+  } catch {
+    return false;
   }
-
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  if (existingStatus === 'granted') return true;
-
-  const { status } = await Notifications.requestPermissionsAsync();
-  return status === 'granted';
 }
 
 export async function scheduleRestNotification(
@@ -67,26 +71,30 @@ export async function scheduleRestNotification(
     return null;
   }
 
-  const hasPermission = await ensureNotificationPermissions();
-  if (!hasPermission) return null;
+  try {
+    const hasPermission = await ensureNotificationPermissions();
+    if (!hasPermission) return null;
 
-  const safeSeconds = Math.max(1, Math.ceil(secondsFromNow));
-  const id = await Notifications.scheduleNotificationAsync({
-    content: {
-      title: 'Rest Complete',
-      body: exerciseName
-        ? `Time for your next set of ${exerciseName}`
-        : 'Time for your next set!',
-      sound: 'default',
-      ...(Platform.OS === 'android' ? { channelId: REST_CHANNEL_ID } : {}),
-    },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-      seconds: safeSeconds,
-    },
-  });
+    const safeSeconds = Math.max(1, Math.ceil(secondsFromNow));
+    const id = await Notifications.scheduleNotificationAsync({
+      content: {
+        title: 'Rest Complete',
+        body: exerciseName
+          ? `Time for your next set of ${exerciseName}`
+          : 'Time for your next set!',
+        sound: 'default',
+        ...(Platform.OS === 'android' ? { channelId: REST_CHANNEL_ID } : {}),
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: safeSeconds,
+      },
+    });
 
-  return id;
+    return id;
+  } catch {
+    return null;
+  }
 }
 
 export async function cancelScheduledNotification(

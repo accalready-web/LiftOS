@@ -108,6 +108,8 @@ export function SetRow({
           placeholderTextColor={colors.textSecondary}
           keyboardType="decimal-pad"
           selectTextOnFocus
+          multiline={false}
+          scrollEnabled={false}
           style={[
             styles.input,
             {
@@ -130,6 +132,8 @@ export function SetRow({
           placeholderTextColor={colors.textSecondary}
           keyboardType="number-pad"
           selectTextOnFocus
+          multiline={false}
+          scrollEnabled={false}
           style={[
             styles.input,
             {
@@ -152,6 +156,8 @@ export function SetRow({
           placeholderTextColor={colors.textSecondary}
           keyboardType="decimal-pad"
           selectTextOnFocus
+          multiline={false}
+          scrollEnabled={false}
           style={[
             styles.input,
             {
@@ -259,14 +265,17 @@ const styles = StyleSheet.create({
     width: 44,
   },
   input: {
-    height: 40,
+    height: 42,
     borderWidth: 1,
     borderRadius: Layout.radius.sm,
+    paddingVertical: 0,
+    paddingHorizontal: 4,
     textAlign: 'center',
+    textAlignVertical: 'center',
+    includeFontPadding: false,
     fontSize: FontSize.base,
     fontWeight: FontWeight.semibold,
     fontVariant: ['tabular-nums'],
-    paddingHorizontal: 4,
   },
   checkButton: {
     width: Layout.minTouchTarget,

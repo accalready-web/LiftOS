@@ -8,6 +8,7 @@
     "scheme": "liftos",
     "userInterfaceStyle": "dark",
     "ios": {
+      "bundleIdentifier": "com.liftos.app",
       "icon": "./assets/expo.icon"
     },
     "android": {
@@ -28,7 +29,12 @@
     "web": {
       "output": "single",
       "bundler": "metro",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "LiftOS",
+      "shortName": "LiftOS",
+      "themeColor": "#0F172A",
+      "backgroundColor": "#0F172A",
+      "display": "standalone"
     },
     "plugins": [
       "expo-router",
@@ -47,11 +53,23 @@
         }
       ],
       "expo-sqlite",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "dcdaab36-251a-486d-82de-7ba464300a09"
+      }
+    },
+    "owner": "unclestyle"
   }
 }

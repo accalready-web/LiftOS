@@ -438,19 +438,23 @@ export const useActiveWorkoutStore = create<ActiveWorkoutState>((set, get) => ({
     if (startedRestSeconds !== null) {
       const prevNotifId = current.scheduled_notification_id;
       void (async () => {
-        await cancelScheduledNotification(prevNotifId);
-        const newNotifId = await scheduleRestNotification(
-          startedRestSeconds,
-          startedExerciseName,
-        );
-        const latest = get().draft;
-        if (latest && latest.id === next.id && latest.rest_timer_end_at === nextRestEndAt) {
-          const withNotif: ActiveWorkoutDraft = {
-            ...latest,
-            scheduled_notification_id: newNotifId,
-          };
-          set({ draft: withNotif });
-          persistDraft(withNotif);
+        try {
+          await cancelScheduledNotification(prevNotifId);
+          const newNotifId = await scheduleRestNotification(
+            startedRestSeconds,
+            startedExerciseName,
+          );
+          const latest = get().draft;
+          if (latest && latest.id === next.id && latest.rest_timer_end_at === nextRestEndAt) {
+            const withNotif: ActiveWorkoutDraft = {
+              ...latest,
+              scheduled_notification_id: newNotifId,
+            };
+            set({ draft: withNotif });
+            persistDraft(withNotif);
+          }
+        } catch {
+          // Ignore notification scheduling failures (e.g. Expo Go / missing permissions)
         }
       })();
     }

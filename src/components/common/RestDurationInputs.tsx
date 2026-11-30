@@ -88,6 +88,8 @@ export function RestDurationInputs({
         placeholder={defaultMins}
         placeholderTextColor={colors.textSecondary}
         selectTextOnFocus
+        multiline={false}
+        scrollEnabled={false}
         maxLength={2}
         style={boxStyle}
       />
@@ -100,6 +102,8 @@ export function RestDurationInputs({
         placeholder={defaultSecs}
         placeholderTextColor={colors.textSecondary}
         selectTextOnFocus
+        multiline={false}
+        scrollEnabled={false}
         maxLength={2}
         style={boxStyle}
       />
@@ -115,19 +119,27 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   input: {
-    width: 42,
-    height: 34,
+    width: 46,
+    height: 42,
     borderWidth: 1,
+    paddingVertical: 0,
+    paddingHorizontal: 2,
     textAlign: 'center',
+    textAlignVertical: 'center',
+    includeFontPadding: false,
     fontSize: FontSize.sm,
     fontWeight: FontWeight.semibold,
     fontVariant: ['tabular-nums'],
   },
   inputCompact: {
-    width: 38,
-    height: 28,
+    width: 42,
+    height: 38,
     borderWidth: 1,
+    paddingVertical: 0,
+    paddingHorizontal: 2,
     textAlign: 'center',
+    textAlignVertical: 'center',
+    includeFontPadding: false,
     fontSize: FontSize.xs,
     fontWeight: FontWeight.semibold,
     fontVariant: ['tabular-nums'],

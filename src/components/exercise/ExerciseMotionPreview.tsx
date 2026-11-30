@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { Pause, Play } from 'lucide-react-native';
+import { VideoView, useVideoPlayer, type VideoSource } from 'expo-video';
 
 import { EXERCISE_VIDEOS } from '@/constants/exerciseVideos';
 import {
@@ -19,7 +20,6 @@ import {
 } from '@/constants/theme';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import type { Exercise } from '@/types/database';
-import { MuscleGroupIcon } from './MuscleGroupIcon';
 
 function resolveWebVideoUri(assetModule: unknown): string | null {
   if (!assetModule) return null;
@@ -30,6 +30,37 @@ function resolveWebVideoUri(assetModule: unknown): string | null {
     if (typeof obj.default === 'string') return obj.default;
   }
   return null;
+}
+
+function NativeMotionVideo({
+  source,
+  isPlaying,
+}: {
+  source: VideoSource;
+  isPlaying: boolean;
+}) {
+  const player = useVideoPlayer(source, (instance) => {
+    instance.loop = true;
+    instance.muted = true;
+    instance.play();
+  });
+
+  useEffect(() => {
+    if (isPlaying) {
+      player.play();
+    } else {
+      player.pause();
+    }
+  }, [isPlaying, player]);
+
+  return (
+    <VideoView
+      player={player}
+      style={[styles.mediaContain, styles.videoCropEdge]}
+      contentFit="contain"
+      nativeControls={false}
+    />
+  );
 }
 
 interface ExerciseMotionPreviewProps {
@@ -54,7 +85,8 @@ export function ExerciseMotionPreview({ exercise }: ExerciseMotionPreviewProps) 
     () => (Platform.OS === 'web' ? resolveWebVideoUri(localVideoAsset) : null),
     [localVideoAsset],
   );
-  const hasVideo = Boolean(webVideoUri);
+  const hasNativeVideo = Platform.OS !== 'web' && Boolean(localVideoAsset);
+  const hasVideo = Boolean(webVideoUri) || hasNativeVideo;
 
   const frames = useMemo(() => {
     if (hasVideo) return [];
@@ -93,192 +125,113 @@ export function ExerciseMotionPreview({ exercise }: ExerciseMotionPreviewProps) 
 
   const showPlayToggle = hasVideo || hasTwoFrames;
 
-  return (
-    <View
-      style={[
-        styles.card,
-        {
-          backgroundColor: colors.surface,
-          borderColor: colors.border,
-          borderRadius: Layout.radius.lg,
-        },
-      ]}
-    >
-      <View style={styles.headerRow}>
-        <View style={styles.headerLeft}>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>
-            Motion & Target Muscle
-          </Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            {hasVideo
-              ? 'วิดีโอสาธิตการเคลื่อนไหว (Loop)'
-              : hasTwoFrames
-                ? frameIndex === 0
-                  ? 'จังหวะเริ่มต้น (Start Position)'
-                  : 'จังหวะออกแรง (Peak / End)'
-                : 'กล้ามเนื้อเป้าหมายและท่าทาง'}
-          </Text>
-        </View>
-
-        {showPlayToggle ? (
-          <Pressable
-            onPress={() => setIsPlaying((p) => !p)}
-            style={[
-              styles.playBtn,
-              {
-                backgroundColor: colors.surfaceElevated,
-                borderColor: colors.border,
-                borderRadius: Layout.radius.full,
-              },
-            ]}
-            accessibilityLabel={isPlaying ? 'Pause motion' : 'Play motion'}
-          >
-            {isPlaying ? (
-              <Pause size={14} color={colors.textPrimary} />
-            ) : (
-              <Play size={14} color={colors.primary} />
-            )}
-          </Pressable>
-        ) : null}
-      </View>
-
+  if (!webVideoUri && !(hasNativeVideo && localVideoAsset) && (frames.length === 0 || imageError)) {
+    return (
       <View
         style={[
-          styles.stage,
-          {
-            backgroundColor: colors.background,
-            borderColor: colors.border,
-            borderRadius: Layout.radius.md,
-          },
+          styles.placeholderBox,
+          { backgroundColor: colors.surfaceElevated },
         ]}
       >
-        {/* Left: 3D Anatomical Muscle Target */}
-        <View style={styles.anatomyCol}>
-          <MuscleGroupIcon muscle={exercise.primary_muscle} size={76} />
-          <Text style={styles.anatomyLabel}>Target Muscle</Text>
-        </View>
+        <Text style={[styles.placeholderText, { color: colors.textSecondary }]}>
+          No demo media available
+        </Text>
+      </View>
+    );
+  }
 
-        {/* Right: Video Motion OR 2-Frame Demo Photo */}
-        <View style={styles.photoCol}>
-          {hasVideo && webVideoUri ? (
-            <View style={styles.photoFrame}>
-              <video
-                ref={videoRef}
-                src={webVideoUri}
-                autoPlay
-                loop
-                muted
-                playsInline
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                  display: 'block',
-                }}
-              />
-            </View>
-          ) : frames.length > 0 && !imageError ? (
-            <View style={styles.photoFrame}>
-              <Image
-                source={{ uri: frames[frameIndex] ?? frames[0] }}
-                style={styles.photoImage}
-                resizeMode="cover"
-                onError={() => setImageError(true)}
-              />
-              {hasTwoFrames ? (
-                <View style={styles.stepPill}>
-                  <Text style={styles.stepPillText}>
-                    {frameIndex === 0 ? '1 / 2' : '2 / 2'}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
-          ) : (
-            <View
-              style={[
-                styles.placeholderBox,
-                { backgroundColor: colors.surfaceElevated },
-              ]}
-            >
-              <Text style={[styles.placeholderText, { color: colors.textSecondary }]}>
-                {localVideoAsset
-                  ? 'Video preview available on Web / expo-video'
-                  : 'No demo media available'}
+  return (
+    <View style={styles.fullStage}>
+      {webVideoUri ? (
+        <video
+          ref={videoRef}
+          src={webVideoUri}
+          autoPlay
+          loop
+          muted
+          playsInline
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+            display: 'block',
+            transform: 'scale(1.03)',
+          }}
+        />
+      ) : hasNativeVideo && localVideoAsset ? (
+        <NativeMotionVideo
+          key={exercise.id}
+          source={localVideoAsset as VideoSource}
+          isPlaying={isPlaying}
+        />
+      ) : (
+        <>
+          <Image
+            source={{ uri: frames[frameIndex] ?? frames[0] }}
+            style={styles.mediaContain}
+            resizeMode="contain"
+            onError={() => setImageError(true)}
+          />
+          {hasTwoFrames ? (
+            <View style={styles.stepPill}>
+              <Text style={styles.stepPillText}>
+                {frameIndex === 0 ? '1 / 2' : '2 / 2'}
               </Text>
             </View>
+          ) : null}
+        </>
+      )}
+
+      {showPlayToggle ? (
+        <Pressable
+          onPress={() => setIsPlaying((p) => !p)}
+          style={styles.playOverlayBtn}
+          accessibilityLabel={isPlaying ? 'Pause motion' : 'Play motion'}
+        >
+          {isPlaying ? (
+            <Pause size={15} color="#FFFFFF" />
+          ) : (
+            <Play size={15} color="#FFFFFF" />
           )}
-        </View>
-      </View>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderWidth: 1,
-    padding: Spacing.lg,
-    gap: Spacing.md,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.sm,
-  },
-  headerLeft: {
-    flex: 1,
-    gap: 2,
-  },
-  title: {
-    fontSize: FontSize.base,
-    fontWeight: FontWeight.semibold,
-  },
-  subtitle: {
-    fontSize: FontSize.xs,
-  },
-  playBtn: {
-    width: 32,
-    height: 32,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stage: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    padding: Spacing.md,
-    gap: Spacing.md,
-  },
-  anatomyCol: {
-    alignItems: 'center',
-    gap: Spacing.xs,
-  },
-  anatomyLabel: {
-    color: '#F97316',
-    fontSize: 11,
-    fontWeight: FontWeight.semibold,
-  },
-  photoCol: {
-    flex: 1,
-  },
-  photoFrame: {
+  fullStage: {
     width: '100%',
-    height: 180,
-    borderRadius: Layout.radius.md,
-    overflow: 'hidden',
+    height: 240,
     backgroundColor: '#FFFFFF',
     position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
   },
-  photoImage: {
+  mediaContain: {
     width: '100%',
     height: '100%',
   },
+  videoCropEdge: {
+    transform: [{ scale: 1.03 }],
+  },
+  playOverlayBtn: {
+    position: 'absolute',
+    top: Spacing.md,
+    right: Spacing.md,
+    width: 34,
+    height: 34,
+    borderRadius: Layout.radius.full,
+    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   stepPill: {
     position: 'absolute',
-    bottom: 6,
-    right: 6,
-    backgroundColor: 'rgba(15, 23, 42, 0.78)',
+    bottom: 8,
+    right: 10,
+    backgroundColor: 'rgba(15, 23, 42, 0.72)',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: Layout.radius.full,
@@ -290,8 +243,7 @@ const styles = StyleSheet.create({
   },
   placeholderBox: {
     width: '100%',
-    height: 180,
-    borderRadius: Layout.radius.md,
+    height: 160,
     alignItems: 'center',
     justifyContent: 'center',
     padding: Spacing.md,

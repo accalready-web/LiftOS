@@ -137,12 +137,7 @@ export function ExercisePicker({
       </View>
 
       {/* Muscle Filter Chips */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.chipScroll}
-        contentContainerStyle={styles.chipContainer}
-      >
+      <View style={styles.chipWrap}>
         <FilterChip
           label="All Muscles"
           active={selectedMuscle === 'all'}
@@ -158,15 +153,10 @@ export function ExercisePicker({
             }
           />
         ))}
-      </ScrollView>
+      </View>
 
       {/* Equipment Filter Chips */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.chipScroll}
-        contentContainerStyle={styles.chipContainer}
-      >
+      <View style={styles.chipWrap}>
         <FilterChip
           label="All Equipment"
           active={selectedEquipment === 'all'}
@@ -182,7 +172,7 @@ export function ExercisePicker({
             }
           />
         ))}
-      </ScrollView>
+      </View>
 
       {/* Selected Muscle Back Bar */}
       {selectedMuscle !== 'all' ? (
@@ -470,21 +460,17 @@ const styles = StyleSheet.create({
     fontSize: FontSize.sm,
     fontWeight: FontWeight.semibold,
   },
-  chipScroll: {
-    flexGrow: 0,
-    flexShrink: 0,
-    minHeight: 40,
-  },
-  chipContainer: {
+  chipWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.xs,
+    paddingBottom: Spacing.xs,
     gap: Spacing.xs,
-    alignItems: 'center',
   },
   chip: {
     borderWidth: 1,
-    paddingHorizontal: Spacing.md,
-    height: 32,
+    paddingHorizontal: Spacing.sm + 2,
+    height: 28,
     justifyContent: 'center',
     alignItems: 'center',
   },

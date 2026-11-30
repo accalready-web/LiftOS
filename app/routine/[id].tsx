@@ -808,6 +808,8 @@ export default function RoutineBuilderScreen() {
                               }
                               keyboardType="decimal-pad"
                               placeholder="—"
+                              multiline={false}
+                              scrollEnabled={false}
                               placeholderTextColor={colors.textSecondary}
                               style={[
                                 styles.setColInput,
@@ -830,6 +832,8 @@ export default function RoutineBuilderScreen() {
                               }
                               keyboardType="number-pad"
                               placeholder="—"
+                              multiline={false}
+                              scrollEnabled={false}
                               placeholderTextColor={colors.textSecondary}
                               style={[
                                 styles.setColInput,
@@ -852,6 +856,8 @@ export default function RoutineBuilderScreen() {
                               }
                               keyboardType="decimal-pad"
                               placeholder="—"
+                              multiline={false}
+                              scrollEnabled={false}
                               placeholderTextColor={colors.textSecondary}
                               style={[
                                 styles.setColInput,
@@ -1236,8 +1242,12 @@ const styles = StyleSheet.create({
   },
   setInput: {
     borderWidth: 1,
-    height: 36,
+    height: 42,
+    paddingVertical: 0,
+    paddingHorizontal: 4,
     textAlign: 'center',
+    textAlignVertical: 'center',
+    includeFontPadding: false,
     fontSize: FontSize.sm,
   },
   setColDel: {
