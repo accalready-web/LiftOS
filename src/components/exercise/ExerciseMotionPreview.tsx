@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Image,
   Platform,
   Pressable,
@@ -78,6 +79,7 @@ export function ExerciseMotionPreview({ exercise }: ExerciseMotionPreviewProps) 
   const [isPlaying, setIsPlaying] = useState(true);
   const [frameIndex, setFrameIndex] = useState<0 | 1>(0);
   const [imageError, setImageError] = useState(false);
+  const [videoLoading, setVideoLoading] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const localVideoAsset = EXERCISE_VIDEOS[exercise.id];
@@ -104,7 +106,8 @@ export function ExerciseMotionPreview({ exercise }: ExerciseMotionPreviewProps) 
     setImageError(false);
     setFrameIndex(0);
     setIsPlaying(true);
-  }, [exercise.id, exercise.media_url]);
+    setVideoLoading(Boolean(webVideoUri));
+  }, [exercise.id, exercise.media_url, webVideoUri]);
 
   useEffect(() => {
     if (!hasTwoFrames || !isPlaying) return;
@@ -143,21 +146,33 @@ export function ExerciseMotionPreview({ exercise }: ExerciseMotionPreviewProps) 
   return (
     <View style={styles.fullStage}>
       {webVideoUri ? (
-        <video
-          ref={videoRef}
-          src={webVideoUri}
-          autoPlay
-          loop
-          muted
-          playsInline
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'contain',
-            display: 'block',
-            transform: 'scale(1.03)',
-          }}
-        />
+        <>
+          <video
+            key={webVideoUri}
+            ref={videoRef}
+            src={webVideoUri}
+            preload="auto"
+            autoPlay
+            loop
+            muted
+            playsInline
+            onLoadedData={() => setVideoLoading(false)}
+            onCanPlay={() => setVideoLoading(false)}
+            onError={() => setVideoLoading(false)}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              display: 'block',
+              transform: 'scale(1.03)',
+            }}
+          />
+          {videoLoading ? (
+            <View style={styles.loadingOverlay} pointerEvents="none">
+              <ActivityIndicator size="small" color={colors.primary} />
+            </View>
+          ) : null}
+        </>
       ) : hasNativeVideo && localVideoAsset ? (
         <NativeMotionVideo
           key={exercise.id}
@@ -215,6 +230,12 @@ const styles = StyleSheet.create({
   },
   videoCropEdge: {
     transform: [{ scale: 1.03 }],
+  },
+  loadingOverlay: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.72)',
   },
   playOverlayBtn: {
     position: 'absolute',

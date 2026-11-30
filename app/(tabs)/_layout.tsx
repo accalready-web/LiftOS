@@ -111,7 +111,7 @@ function SidebarNav() {
               key={tab.name}
               onPress={() =>
                 router.navigate(
-                  tab.name === 'index' ? '/(tabs)/' : (`/(tabs)/${tab.name}` as never),
+                  tab.name === 'index' ? '/' : (`/(tabs)/${tab.name}` as never),
                 )
               }
               style={[

@@ -48,7 +48,7 @@ export default function LoginScreen() {
     if (mode === 'signin') {
       const ok = await signIn(email, password);
       if (ok) {
-        router.replace('/(tabs)/');
+        router.replace('/');
       }
     } else {
       const result = await signUp(email, password);
@@ -59,7 +59,7 @@ export default function LoginScreen() {
           );
           setMode('signin');
         } else {
-          router.replace('/(tabs)/');
+          router.replace('/');
         }
       }
     }
@@ -67,7 +67,7 @@ export default function LoginScreen() {
 
   const handleLocalOnly = () => {
     continueLocalOnly();
-    router.replace('/(tabs)/');
+    router.replace('/');
   };
 
   const toggleMode = () => {

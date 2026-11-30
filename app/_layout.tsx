@@ -71,7 +71,7 @@ export default function RootLayout() {
     if (!isAuthenticatedOrLocal && !inAuthGroup) {
       router.replace('/(auth)/login');
     } else if (isAuthenticatedOrLocal && inAuthGroup) {
-      router.replace('/(tabs)/');
+      router.replace('/');
     }
   }, [isInitialized, session, isLocalOnly, segments]);
 

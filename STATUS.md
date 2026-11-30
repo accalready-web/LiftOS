@@ -81,6 +81,18 @@
   - Fixed Android `TextInput` vertical clipping/scrolling in `RestDurationInputs.tsx`, `SetRow.tsx`, and `app/routine/[id].tsx`, and guarded `notifications.ts` / `useActiveWorkoutStore.ts` notification promises with `try/catch`
   - Configured iOS `bundleIdentifier` (`com.liftos.app`), Web PWA metadata (`app.json`, `app/+html.tsx`), and linked EAS project (`@unclestyle/liftos`)
   - Exported Web static bundle to `dist/` (`npx expo export --platform web`) and completed Android APK cloud build (`https://expo.dev/accounts/unclestyle/projects/liftos/builds/953f0aaf-a3af-4217-bddf-95a941b6ad50`)
+- [x] Completed **Motion Video Pack Integration & Web Optimization**:
+  - Linked all 268 `.mp4` files across 11 muscle folders in `src/constants/exerciseVideos.ts` and expanded `src/constants/seedExercises.json` to 297 exercises with Thai instructions
+  - Compressed all 268 `.mp4` videos (`480px` max width, 30fps, H.264 `yuv420p`, no audio, `+faststart`), reducing total video size from ~300 MB to `26.57 MB`
+  - Added `key={webVideoUri}`, `preload="auto"`, and loading indicator in `src/components/exercise/ExerciseMotionPreview.tsx`
+  - Re-exported `dist/` (`npx expo export --platform web`) and updated Cloudflare Pages Web App
+- [x] Completed **TypeScript Cleanup & Supabase Cloud Sync Setup**:
+  - Fixed all 5 `TS2345` route type errors (`'/(tabs)/'` → `'/'`) in `app/(auth)/login.tsx`, `app/(tabs)/_layout.tsx`, and `app/_layout.tsx` (`npx tsc --noEmit` now passes with 0 errors)
+  - Created Supabase project, ran `supabase/migrations/0001_initial_schema.sql` & `0002_set_rest_seconds.sql`, and configured `.env` (`EXPO_PUBLIC_SUPABASE_URL` & `EXPO_PUBLIC_SUPABASE_ANON_KEY`)
+- [x] Completed **Second Motion Video Pack (177 Videos) & Web Re-Export**:
+  - Compressed 177 new `.mp4` videos across 10 new folders (`Abductors`, `Adductors`, `Calves`, `Cardio`, `Full Body`, `Glutes`, `Hamstrings`, `Quadriceps`, `Stretching`, `Warm Up`) using `h264_amf` (`480px` max width, 30fps, `yuv420p`, no audio, `+faststart`), reducing `125.39 MB` → `31.13 MB`
+  - Mapped 28 existing seed exercises + added 149 new exercises with Thai instructions in [seedExercises.json](file:///d:/Antigravity%20Project/LiftOS/src/constants/seedExercises.json) (total `446` exercises) and [exerciseVideos.ts](file:///d:/Antigravity%20Project/LiftOS/src/constants/exerciseVideos.ts) (total `445` mapped videos)
+  - Verified `npx tsc --noEmit` (0 errors) and re-exported Web bundle to `dist/` (`npx expo export --platform web`) with `.env` Supabase keys included
 
 ## Key Decisions & Files Changed
 - **Updated `docs/01_BRIEF.md`:** Finalized LiftOS brief (Hevy-inspired personal workout tracker).
@@ -103,7 +115,7 @@
   - `src/components/layout/MiniWorkoutBar.tsx` — Mini workout bar component
 
 ## In Progress / Next Step
-- [ ] Start **Phase 3 — Step 3.1 (Testing & Verification)** or polish/UI adjustments (e.g., Thai/English language switcher, visual tweaks on Web) per user request.
+- [ ] Log in to Expo EAS (`npx eas-cli login`), set `EXPO_PUBLIC_SUPABASE_URL` & `EXPO_PUBLIC_SUPABASE_ANON_KEY` on EAS Cloud, and build the updated Android `.apk` (`npx eas-cli build --platform android --profile preview`). Also deploy the updated `dist/` folder to Cloudflare Pages.
 
 ## Key Files
 - `GEMINI.md` — Global project rules for Antigravity
