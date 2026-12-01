@@ -11,10 +11,12 @@ import {
   View,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Image, type ImageSource } from 'expo-image';
 import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  PlayCircle,
   Plus,
   Trash2,
   X,
@@ -24,6 +26,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RestDurationInputs } from '@/components/common/RestDurationInputs';
 import { CustomExerciseModal } from '@/components/exercise/CustomExerciseModal';
 import { ExercisePicker } from '@/components/exercise/ExercisePicker';
+import { EXERCISE_THUMBS } from '@/constants/exerciseThumbs';
 import {
   formatEquipmentLabel,
   formatMuscleLabel,
@@ -585,6 +588,9 @@ export default function RoutineBuilderScreen() {
                 draftExercises.map((item, exIndex) => {
                   const unitLabel =
                     item.exercise.preferred_weight_unit ?? defaultUnit;
+                  const thumbSource = EXERCISE_THUMBS[item.exercise.id] as
+                    | ImageSource
+                    | undefined;
 
                   return (
                     <View
@@ -600,25 +606,51 @@ export default function RoutineBuilderScreen() {
                     >
                       {/* Exercise Header */}
                       <View style={styles.exHeader}>
-                        <View style={styles.exTitleWrap}>
-                          <Text
-                            style={[
-                              styles.exTitle,
-                              { color: colors.textPrimary },
-                            ]}
-                          >
-                            {item.exercise.name}
-                          </Text>
-                          <Text
-                            style={[
-                              styles.exMeta,
-                              { color: colors.textSecondary },
-                            ]}
-                          >
-                            {formatMuscleLabel(item.exercise.primary_muscle)} ·{' '}
-                            {formatEquipmentLabel(item.exercise.equipment)}
-                          </Text>
-                        </View>
+                        <Pressable
+                          onPress={() =>
+                            router.push(`/exercises/${item.exercise.id}`)
+                          }
+                          hitSlop={4}
+                          style={styles.exTitleTouch}
+                        >
+                          {thumbSource ? (
+                            <View
+                              style={[
+                                styles.exThumbWrap,
+                                { borderColor: colors.border },
+                              ]}
+                            >
+                              <Image
+                                source={thumbSource}
+                                style={styles.exThumbImage}
+                                contentFit="cover"
+                                cachePolicy="memory-disk"
+                              />
+                            </View>
+                          ) : null}
+                          <View style={styles.exTitleWrap}>
+                            <View style={styles.exTitleRow}>
+                              <Text
+                                style={[
+                                  styles.exTitle,
+                                  { color: colors.textPrimary },
+                                ]}
+                              >
+                                {item.exercise.name}
+                              </Text>
+                              <PlayCircle size={15} color={colors.primary} />
+                            </View>
+                            <Text
+                              style={[
+                                styles.exMeta,
+                                { color: colors.textSecondary },
+                              ]}
+                            >
+                              {formatMuscleLabel(item.exercise.primary_muscle)} ·{' '}
+                              {formatEquipmentLabel(item.exercise.equipment)}
+                            </Text>
+                          </View>
+                        </Pressable>
 
                         <View style={styles.exActions}>
                           <Pressable
@@ -703,6 +735,8 @@ export default function RoutineBuilderScreen() {
                           }
                           placeholder="Exercise notes (e.g. Pause 1s)"
                           placeholderTextColor={colors.textSecondary}
+                          multiline
+                          textAlignVertical="top"
                           style={[
                             styles.exNotesInput,
                             {
@@ -1159,11 +1193,35 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: Spacing.sm,
   },
+  exTitleTouch: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  exThumbWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: Layout.radius.sm,
+    borderWidth: 1,
+    backgroundColor: '#FFFFFF',
+    overflow: 'hidden',
+  },
+  exThumbImage: {
+    width: '100%',
+    height: '100%',
+  },
   exTitleWrap: {
     flex: 1,
     gap: 2,
   },
+  exTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   exTitle: {
+    flexShrink: 1,
     fontSize: FontSize.base,
     fontWeight: FontWeight.bold,
   },
@@ -1185,12 +1243,13 @@ const styles = StyleSheet.create({
   exConfigRow: {
     flexDirection: 'row',
     gap: Spacing.sm,
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   restField: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
+    minHeight: 34,
   },
   configLabel: {
     fontSize: FontSize.xs,
@@ -1205,8 +1264,9 @@ const styles = StyleSheet.create({
   exNotesInput: {
     flex: 1,
     borderWidth: 1,
-    height: 34,
+    minHeight: 34,
     paddingHorizontal: Spacing.sm,
+    paddingVertical: 8,
     fontSize: FontSize.xs,
   },
   setHeaderRow: {

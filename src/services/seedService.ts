@@ -34,7 +34,23 @@ export async function seedSystemExercisesIfNeeded(): Promise<number> {
       const existingById = new Map(existing.map((e) => [e.id, e]));
 
       const rawSeeds = seedData as SeedExerciseRaw[];
+      const seedIdSet = new Set(rawSeeds.map((s) => s.id));
       const toUpsert: Exercise[] = [];
+
+      for (const prev of existing) {
+        if (
+          !prev.is_custom &&
+          prev.user_id === null &&
+          prev.deleted_at === null &&
+          !seedIdSet.has(prev.id)
+        ) {
+          toUpsert.push({
+            ...prev,
+            deleted_at: new Date().toISOString(),
+            sync_status: 'synced',
+          });
+        }
+      }
 
       for (const seed of rawSeeds) {
         const prev = existingById.get(seed.id);
@@ -58,11 +74,13 @@ export async function seedSystemExercisesIfNeeded(): Promise<number> {
         } else if (
           !prev.is_custom &&
           prev.user_id === null &&
-          (JSON.stringify(prev.instructions) !== JSON.stringify(seed.instructions) ||
+          (prev.primary_muscle !== seed.primary_muscle ||
+            JSON.stringify(prev.instructions) !== JSON.stringify(seed.instructions) ||
             (prev.media_url ?? null) !== (seed.media_url ?? null))
         ) {
           toUpsert.push({
             ...prev,
+            primary_muscle: seed.primary_muscle,
             instructions: seed.instructions,
             media_url: seed.media_url ?? null,
             sync_status: 'synced',

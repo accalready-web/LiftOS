@@ -1,7 +1,7 @@
 # LiftOS — Project Status
 
 - **Current Phase:** Phase 3 - Cross-Platform Deployment (Android APK Built + Web Exported)
-- **Last Updated:** 2026-11-30
+- **Last Updated:** 2026-12-01
 
 ## Completed
 - [x] Initialized `LiftOS` project structure for multi-machine Git workflow and phased chats.
@@ -93,6 +93,25 @@
   - Compressed 177 new `.mp4` videos across 10 new folders (`Abductors`, `Adductors`, `Calves`, `Cardio`, `Full Body`, `Glutes`, `Hamstrings`, `Quadriceps`, `Stretching`, `Warm Up`) using `h264_amf` (`480px` max width, 30fps, `yuv420p`, no audio, `+faststart`), reducing `125.39 MB` → `31.13 MB`
   - Mapped 28 existing seed exercises + added 149 new exercises with Thai instructions in [seedExercises.json](file:///d:/Antigravity%20Project/LiftOS/src/constants/seedExercises.json) (total `446` exercises) and [exerciseVideos.ts](file:///d:/Antigravity%20Project/LiftOS/src/constants/exerciseVideos.ts) (total `445` mapped videos)
   - Verified `npx tsc --noEmit` (0 errors) and re-exported Web bundle to `dist/` (`npx expo export --platform web`) with `.env` Supabase keys included
+- [x] Completed **Granular Muscle Group Split & 7 New 3D Icons**:
+  - Split `MuscleGroup` in `src/types/database.ts`, `src/constants/exercises.ts`, and `src/components/exercise/MuscleGroupIcon.tsx` into 11 Upper Body (`Abdominals`, `Biceps`, `Chest`, `Forearms`, `Lats`, `Lower Back`, `Neck`, `Shoulders`, `Traps`, `Triceps`, `Upper Back`), 6 Lower Body (`Abductors`, `Adductors`, `Calves`, `Glutes`, `Hamstrings`, `Quadriceps`), and 3 Other & Conditioning (`Full Body`, `Cardio`, `Other`)
+  - Generated 7 new 3D anatomical icons (`assets/muscles/{lats,upper_back,lower_back,traps,neck,abductors,adductors}.jpg`)
+  - Updated `primary_muscle` across `src/constants/seedExercises.json` (446 exercises) and `src/services/seedService.ts` to auto-sync `primary_muscle` updates on startup
+  - Fixed 9 case-sensitive path mismatches (`Traps/` → `traps/`, `Neck/` → `neck/`) in `src/constants/exerciseVideos.ts`
+  - Created `.env` on current machine, verified `npx tsc --noEmit` (0 errors), and re-exported `dist/` (`npx expo export --platform web --clear`)
+- [x] Completed **Motion Video Cleanup & Exercise Removal**:
+  - Removed `Banded Face Pull` (`10000000-0000-4000-8000-000000000075`) from `src/constants/seedExercises.json` (now `445` exercises matching `445` videos 1:1) and added auto soft-delete for removed seed IDs in `src/services/seedService.ts`
+  - Installed `FFmpeg 9.1` (`Gyan.FFmpeg`) and batch-cleaned the baked-in gray Pause icon from all `445` `.mp4` videos in `assets/motions/` (`45.14 MB` total, `0` failures)
+  - Verified `npx tsc --noEmit` (0 errors) and re-exported `dist/` (`npx expo export --platform web --clear`)
+- [x] Completed **App Logo Update**:
+  - Replaced `assets/images/icon.png` (1024×1024), `android-icon-foreground.png` (1024×1024 with safe-zone padding), `splash-icon.png` (1024×1024), and `favicon.png` (192×192) with the new LiftOS logo and re-exported `dist/`
+- [x] Completed **Routine & Exercise UX Polish + EAS Cloud Setup**:
+  - Uploaded `dist/` to Cloudflare Pages, pushed `.env` Supabase keys (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`) to EAS `preview` environment, and completed Android `.apk` build (`https://expo.dev/accounts/unclestyle/projects/liftos/builds/3429badf-4c46-46a6-bf8c-f4aef9d02bfd`)
+  - Updated `app/routine/[id].tsx` — Tapping exercise thumbnail/name opens `/exercises/[id]` Motion & instructions; per-exercise `notes` input now supports `multiline` with auto-expanding height
+  - Updated `src/components/exercise/ExercisePicker.tsx` — Added Play preview button + Motion Preview Modal (with `+ Add` action) for picking exercises
+  - Generated 445 motion thumbnail `.jpg` screenshots (`assets/motion-thumbs/`, `0.47 MB` total) and `src/constants/exerciseThumbs.ts`, displayed in `ExercisePicker.tsx` and `app/routine/[id].tsx`
+  - Added `reorderRoutines()` in `src/services/routineService.ts` and Up/Down (`▲`/`▼`) reorder controls on `RoutineCard.tsx` + `app/(tabs)/index.tsx`
+  - Verified `npx tsc --noEmit` passes with `0` errors
 
 ## Key Decisions & Files Changed
 - **Updated `docs/01_BRIEF.md`:** Finalized LiftOS brief (Hevy-inspired personal workout tracker).
@@ -115,7 +134,7 @@
   - `src/components/layout/MiniWorkoutBar.tsx` — Mini workout bar component
 
 ## In Progress / Next Step
-- [ ] Log in to Expo EAS (`npx eas-cli login`), set `EXPO_PUBLIC_SUPABASE_URL` & `EXPO_PUBLIC_SUPABASE_ANON_KEY` on EAS Cloud, and build the updated Android `.apk` (`npx eas-cli build --platform android --profile preview`). Also deploy the updated `dist/` folder to Cloudflare Pages.
+- [ ] Re-export `dist/` (`npx expo export --platform web --clear`) and upload to Cloudflare Pages, plus optionally run `npx eas-cli build --platform android --profile preview` so Web and Android `.apk` include the latest Routine/Exercise UX updates (motion links, multiline notes, 445 thumbnails, routine reordering).
 
 ## Key Files
 - `GEMINI.md` — Global project rules for Antigravity

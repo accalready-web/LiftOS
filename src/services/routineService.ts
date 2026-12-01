@@ -374,3 +374,28 @@ export async function deleteRoutine(routineId: string): Promise<void> {
 
   await localDb.softDeleteRoutine(routineId, now);
 }
+
+/**
+ * Updates `sort_order` for routines in `orderedRoutineIds` and marks changed
+ * records as `pending` so the new order syncs to Supabase.
+ */
+export async function reorderRoutines(
+  userId: string,
+  orderedRoutineIds: string[],
+): Promise<void> {
+  const routines = await localDb.getRoutines(userId);
+  const byId = new Map(routines.map((r) => [r.id, r]));
+  const now = new Date().toISOString();
+
+  for (let i = 0; i < orderedRoutineIds.length; i++) {
+    const routine = byId.get(orderedRoutineIds[i]);
+    if (!routine || routine.sort_order === i) continue;
+
+    await localDb.upsertRoutine({
+      ...routine,
+      sort_order: i,
+      updated_at: now,
+      sync_status: 'pending',
+    });
+  }
+}

@@ -1,6 +1,13 @@
 import React from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Copy, Pencil, Play, Trash2 } from 'lucide-react-native';
+import {
+  ArrowDown,
+  ArrowUp,
+  Copy,
+  Pencil,
+  Play,
+  Trash2,
+} from 'lucide-react-native';
 
 import {
   FontSize,
@@ -15,6 +22,10 @@ import { useSettingsStore } from '@/stores/useSettingsStore';
 interface RoutineCardProps {
   routine: RoutineSummary;
   folderName?: string | null;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
+  onMoveUp?: (routine: RoutineSummary) => void;
+  onMoveDown?: (routine: RoutineSummary) => void;
   onStart: (routine: RoutineSummary) => void;
   onEdit: (routine: RoutineSummary) => void;
   onDuplicate: (routine: RoutineSummary) => void;
@@ -24,6 +35,10 @@ interface RoutineCardProps {
 export function RoutineCard({
   routine,
   folderName,
+  canMoveUp = false,
+  canMoveDown = false,
+  onMoveUp,
+  onMoveDown,
   onStart,
   onEdit,
   onDuplicate,
@@ -91,6 +106,42 @@ export function RoutineCard({
         </View>
 
         <View style={styles.iconActions}>
+          {onMoveUp ? (
+            <Pressable
+              onPress={() => onMoveUp(routine)}
+              disabled={!canMoveUp}
+              hitSlop={6}
+              style={[
+                styles.iconBtn,
+                {
+                  backgroundColor: colors.background,
+                  borderColor: colors.border,
+                  opacity: canMoveUp ? 1 : 0.35,
+                },
+              ]}
+              accessibilityLabel="Move routine up"
+            >
+              <ArrowUp size={15} color={colors.textSecondary} />
+            </Pressable>
+          ) : null}
+          {onMoveDown ? (
+            <Pressable
+              onPress={() => onMoveDown(routine)}
+              disabled={!canMoveDown}
+              hitSlop={6}
+              style={[
+                styles.iconBtn,
+                {
+                  backgroundColor: colors.background,
+                  borderColor: colors.border,
+                  opacity: canMoveDown ? 1 : 0.35,
+                },
+              ]}
+              accessibilityLabel="Move routine down"
+            >
+              <ArrowDown size={15} color={colors.textSecondary} />
+            </Pressable>
+          ) : null}
           <Pressable
             onPress={() => onEdit(routine)}
             hitSlop={6}

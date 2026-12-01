@@ -37,6 +37,7 @@ import {
   listRoutineFolders,
   listRoutinesWithSummary,
   renameRoutineFolder,
+  reorderRoutines,
   type RoutineSummary,
 } from '@/services/routineService';
 import { useActiveWorkoutStore } from '@/stores/useActiveWorkoutStore';
@@ -199,6 +200,38 @@ export default function WorkoutHubScreen() {
   const handleDeleteRoutine = async (routine: RoutineSummary) => {
     await deleteRoutine(routine.id);
     await loadData();
+  };
+
+  const handleMoveRoutine = async (
+    routine: RoutineSummary,
+    direction: -1 | 1,
+  ) => {
+    const filteredIdx = filteredRoutines.findIndex((r) => r.id === routine.id);
+    const targetFilteredIdx = filteredIdx + direction;
+    if (
+      filteredIdx < 0 ||
+      targetFilteredIdx < 0 ||
+      targetFilteredIdx >= filteredRoutines.length
+    ) {
+      return;
+    }
+
+    const swapTarget = filteredRoutines[targetFilteredIdx];
+    const idxA = routines.findIndex((r) => r.id === routine.id);
+    const idxB = routines.findIndex((r) => r.id === swapTarget.id);
+    if (idxA < 0 || idxB < 0) return;
+
+    const nextRoutines = [...routines];
+    [nextRoutines[idxA], nextRoutines[idxB]] = [
+      nextRoutines[idxB],
+      nextRoutines[idxA],
+    ];
+    setRoutines(nextRoutines);
+
+    await reorderRoutines(
+      getActiveUserId(),
+      nextRoutines.map((r) => r.id),
+    );
   };
 
   const cardWidthStyle = isWideDesktop
@@ -383,7 +416,7 @@ export default function WorkoutHubScreen() {
           </View>
         ) : (
           <View style={styles.grid}>
-            {filteredRoutines.map((routine) => (
+            {filteredRoutines.map((routine, index) => (
               <View key={routine.id} style={cardWidthStyle}>
                 <RoutineCard
                   routine={routine}
@@ -392,6 +425,10 @@ export default function WorkoutHubScreen() {
                       ? folderNameMap.get(routine.folder_id) ?? null
                       : null
                   }
+                  canMoveUp={index > 0}
+                  canMoveDown={index < filteredRoutines.length - 1}
+                  onMoveUp={(r) => void handleMoveRoutine(r, -1)}
+                  onMoveDown={(r) => void handleMoveRoutine(r, 1)}
                   onStart={(r) => void launchWorkout(r)}
                   onEdit={(r) => router.push(`/routine/${r.id}` as never)}
                   onDuplicate={(r) => void handleDuplicateRoutine(r)}

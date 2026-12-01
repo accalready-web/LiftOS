@@ -1,6 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Modal,
   Pressable,
   ScrollView,
   SectionList,
@@ -9,7 +10,10 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { ArrowLeft, Plus, Search, X } from 'lucide-react-native';
+import { ArrowLeft, PlayCircle, Plus, Search, X } from 'lucide-react-native';
+import { Image, type ImageSource } from 'expo-image';
+
+import { EXERCISE_THUMBS } from '@/constants/exerciseThumbs';
 
 import {
   EQUIPMENT_TYPES,
@@ -18,6 +22,7 @@ import {
   MUSCLE_GROUPS,
   MUSCLE_SECTIONS,
 } from '@/constants/exercises';
+import { ExerciseMotionPreview } from './ExerciseMotionPreview';
 import { MuscleGroupIcon } from './MuscleGroupIcon';
 import {
   FontSize,
@@ -60,6 +65,7 @@ export function ExercisePicker({
 }: ExercisePickerProps) {
   const theme = useSettingsStore((s) => s.theme);
   const colors = getColors(theme);
+  const [previewExercise, setPreviewExercise] = useState<Exercise | null>(null);
 
   const showMuscleGrid =
     selectedMuscle === 'all' &&
@@ -310,6 +316,9 @@ export function ExercisePicker({
           }
           renderItem={({ item }) => {
             const isSelected = selectedExerciseId === item.id;
+            const thumbSource = EXERCISE_THUMBS[item.id] as
+              | ImageSource
+              | undefined;
             return (
               <Pressable
                 onPress={() => onSelectExercise(item)}
@@ -324,6 +333,23 @@ export function ExercisePicker({
                   },
                 ]}
               >
+                {thumbSource ? (
+                  <View
+                    style={[
+                      styles.thumbWrap,
+                      { borderColor: colors.border },
+                    ]}
+                  >
+                    <Image
+                      source={thumbSource}
+                      style={styles.thumbImage}
+                      contentFit="cover"
+                      cachePolicy="memory-disk"
+                    />
+                  </View>
+                ) : (
+                  <MuscleGroupIcon muscle={item.primary_muscle} size={42} />
+                )}
                 <View style={styles.rowMain}>
                   <View style={styles.titleRow}>
                     <Text
@@ -363,17 +389,39 @@ export function ExercisePicker({
                 </View>
 
                 {actionLabel ? (
-                  <View
-                    style={[
-                      styles.actionPill,
-                      { backgroundColor: `${colors.primary}1A` },
-                    ]}
-                  >
-                    <Text
-                      style={[styles.actionPillText, { color: colors.primary }]}
+                  <View style={styles.rowActions}>
+                    <Pressable
+                      onPress={(e) => {
+                        e.stopPropagation?.();
+                        setPreviewExercise(item);
+                      }}
+                      hitSlop={6}
+                      accessibilityLabel={`Preview ${item.name} motion`}
+                      style={[
+                        styles.previewIconBtn,
+                        {
+                          borderColor: colors.border,
+                          backgroundColor: colors.background,
+                        },
+                      ]}
                     >
-                      {actionLabel}
-                    </Text>
+                      <PlayCircle size={16} color={colors.primary} />
+                    </Pressable>
+                    <View
+                      style={[
+                        styles.actionPill,
+                        { backgroundColor: `${colors.primary}1A` },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.actionPillText,
+                          { color: colors.primary },
+                        ]}
+                      >
+                        {actionLabel}
+                      </Text>
+                    </View>
                   </View>
                 ) : null}
               </Pressable>
@@ -381,6 +429,120 @@ export function ExercisePicker({
           }}
         />
       )}
+
+      {/* Motion Preview Modal */}
+      <Modal
+        visible={previewExercise !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setPreviewExercise(null)}
+      >
+        <View style={styles.previewOverlay}>
+          <View
+            style={[
+              styles.previewCard,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderRadius: Layout.radius.lg,
+              },
+            ]}
+          >
+            {previewExercise ? (
+              <>
+                <View
+                  style={[
+                    styles.previewHeader,
+                    { borderBottomColor: colors.border },
+                  ]}
+                >
+                  <View style={styles.previewHeaderText}>
+                    <Text
+                      style={[
+                        styles.previewTitle,
+                        { color: colors.textPrimary },
+                      ]}
+                    >
+                      {previewExercise.name}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.previewMeta,
+                        { color: colors.textSecondary },
+                      ]}
+                    >
+                      {formatMuscleLabel(previewExercise.primary_muscle)} ·{' '}
+                      {formatEquipmentLabel(previewExercise.equipment)}
+                    </Text>
+                  </View>
+                  <Pressable
+                    onPress={() => setPreviewExercise(null)}
+                    hitSlop={8}
+                    style={styles.previewCloseBtn}
+                  >
+                    <X size={20} color={colors.textSecondary} />
+                  </Pressable>
+                </View>
+
+                <ScrollView
+                  contentContainerStyle={styles.previewBody}
+                  showsVerticalScrollIndicator={false}
+                >
+                  <ExerciseMotionPreview exercise={previewExercise} />
+                  {previewExercise.instructions ? (
+                    <View style={styles.previewInstructions}>
+                      <Text
+                        style={[
+                          styles.previewSectionLabel,
+                          { color: colors.textSecondary },
+                        ]}
+                      >
+                        Instructions
+                      </Text>
+                      <Text
+                        style={[
+                          styles.previewInstructionText,
+                          { color: colors.textPrimary },
+                        ]}
+                      >
+                        {previewExercise.instructions}
+                      </Text>
+                    </View>
+                  ) : null}
+                </ScrollView>
+
+                {actionLabel ? (
+                  <View
+                    style={[
+                      styles.previewFooter,
+                      { borderTopColor: colors.border },
+                    ]}
+                  >
+                    <Pressable
+                      onPress={() => {
+                        const chosen = previewExercise;
+                        setPreviewExercise(null);
+                        onSelectExercise(chosen);
+                      }}
+                      style={[
+                        styles.previewAddBtn,
+                        {
+                          backgroundColor: colors.primary,
+                          borderRadius: Layout.radius.md,
+                        },
+                      ]}
+                    >
+                      <Text style={styles.previewAddBtnText}>
+                        {actionLabel}
+                      </Text>
+                    </Pressable>
+                  </View>
+                ) : null}
+              </>
+            ) : null}
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -396,6 +558,7 @@ function FilterChip({
 }) {
   const theme = useSettingsStore((s) => s.theme);
   const colors = getColors(theme);
+  const [previewExercise, setPreviewExercise] = useState<Exercise | null>(null);
 
   return (
     <Pressable
@@ -577,6 +740,18 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: Spacing.xxs,
   },
+  thumbWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: Layout.radius.sm,
+    borderWidth: 1,
+    backgroundColor: '#FFFFFF',
+    overflow: 'hidden',
+  },
+  thumbImage: {
+    width: '100%',
+    height: '100%',
+  },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -599,6 +774,19 @@ const styles = StyleSheet.create({
   rowMeta: {
     fontSize: FontSize.xs,
   },
+  rowActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  previewIconBtn: {
+    width: 32,
+    height: 32,
+    borderWidth: 1,
+    borderRadius: Layout.radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   actionPill: {
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs + 2,
@@ -607,6 +795,73 @@ const styles = StyleSheet.create({
   actionPillText: {
     fontSize: FontSize.xs,
     fontWeight: FontWeight.semibold,
+  },
+  previewOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.65)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: Spacing.lg,
+  },
+  previewCard: {
+    width: '100%',
+    maxWidth: 520,
+    maxHeight: '88%',
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  previewHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+    borderBottomWidth: 1,
+  },
+  previewHeaderText: {
+    flex: 1,
+    gap: 2,
+  },
+  previewTitle: {
+    fontSize: FontSize.base,
+    fontWeight: FontWeight.bold,
+  },
+  previewMeta: {
+    fontSize: FontSize.xs,
+  },
+  previewCloseBtn: {
+    padding: 4,
+  },
+  previewBody: {
+    padding: Spacing.lg,
+    gap: Spacing.md,
+  },
+  previewInstructions: {
+    gap: Spacing.xs,
+  },
+  previewSectionLabel: {
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.semibold,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  previewInstructionText: {
+    fontSize: FontSize.sm,
+    lineHeight: 20,
+  },
+  previewFooter: {
+    padding: Spacing.md,
+    borderTopWidth: 1,
+  },
+  previewAddBtn: {
+    paddingVertical: Spacing.sm + 2,
+    alignItems: 'center',
+  },
+  previewAddBtnText: {
+    color: '#FFFFFF',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.bold,
   },
   centerState: {
     flex: 1,
