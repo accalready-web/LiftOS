@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useState } from 'react';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ArrowDown, ArrowUp, Calculator, Plus, Trash2 } from 'lucide-react-native';
 
 import { formatRestClock } from '@/components/common/RestDurationInputs';
@@ -63,6 +63,7 @@ export function ExerciseCard({
 }: ExerciseCardProps) {
   const theme = useSettingsStore((s) => s.theme);
   const colors = getColors(theme);
+  const [noteHeight, setNoteHeight] = useState<number | undefined>(undefined);
 
   const nextUnit: WeightUnit = exercise.weight_unit === 'kg' ? 'lbs' : 'kg';
 
@@ -157,10 +158,33 @@ export function ExerciseCard({
       <TextInput
         value={exercise.notes ?? ''}
         onChangeText={onChangeNotes}
+        onContentSizeChange={(e) => {
+          const nextHeight = Math.max(
+            32,
+            Math.ceil(e.nativeEvent.contentSize.height),
+          );
+          if (nextHeight !== noteHeight) {
+            setNoteHeight(nextHeight);
+          }
+        }}
         placeholder="Add exercise note..."
         placeholderTextColor={colors.textSecondary}
+        multiline
+        scrollEnabled={false}
+        textAlignVertical="top"
         style={[
           styles.noteInput,
+          Platform.OS === 'web'
+            ? {
+                height: Math.max(
+                  32,
+                  noteHeight ??
+                    (exercise.notes
+                      ? exercise.notes.split('\n').length * 20 + 12
+                      : 32),
+                ),
+              }
+            : { minHeight: 32 },
           {
             color: colors.textPrimary,
             borderBottomColor: colors.border,

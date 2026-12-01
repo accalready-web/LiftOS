@@ -111,6 +111,15 @@
   - Updated `src/components/exercise/ExercisePicker.tsx` — Added Play preview button + Motion Preview Modal (with `+ Add` action) for picking exercises
   - Generated 445 motion thumbnail `.jpg` screenshots (`assets/motion-thumbs/`, `0.47 MB` total) and `src/constants/exerciseThumbs.ts`, displayed in `ExercisePicker.tsx` and `app/routine/[id].tsx`
   - Added `reorderRoutines()` in `src/services/routineService.ts` and Up/Down (`▲`/`▼`) reorder controls on `RoutineCard.tsx` + `app/(tabs)/index.tsx`
+  - Added full PWA support (`public/manifest.json`, `public/sw.js`, `public/index.html`, `public/icons/{icon-192,icon-512,apple-touch-icon}.png`, `app/+html.tsx`) and re-exported `dist/` (`npx expo export --platform web`)
+  - Verified `npx tsc --noEmit` passes with `0` errors
+- [x] Completed **Cloud Sync, Multiline Notes & Mobile Video Edge Fixes**:
+  - Fixed 9 case-sensitive folder paths (`traps/` → `Traps/`, `neck/` → `Neck/`) in `src/constants/exerciseVideos.ts`
+  - Generated `supabase/migrations/0003_seed_system_exercises.sql` (445 system exercises) and executed on Supabase SQL Editor to resolve `routine_exercises_exercise_id_fkey` sync errors
+  - Fixed startup auth race & post-sync refresh in `app/_layout.tsx`, `app/(tabs)/index.tsx`, `history.tsx`, `exercises.tsx`, and added automatic background `syncNow()` after Routine/Folder edits
+  - Fixed Web Save Routine navigation fallback (`router.canGoBack() ? router.back() : router.replace('/')`) and auto-expanding multiline notes in `app/routine/[id].tsx` and Active Workout `src/components/workout/ExerciseCard.tsx`
+  - Updated `src/services/syncEngine.ts` (`FULL_PULL_TABLES` for routines/folders/settings) to prevent missed routines across devices, and `src/components/exercise/ExerciseMotionPreview.tsx` (`surfaceType="textureView"`, `scale(1.06)`, `topWhiteMask`) to eliminate the Android video top gray border
+  - Added full PWA support (`public/manifest.json`, `public/sw.js`, `public/index.html`, `public/icons/{icon-192,icon-512,apple-touch-icon}.png`, `app/+html.tsx`) and re-exported `dist/` (`npx expo export --platform web`)
   - Verified `npx tsc --noEmit` passes with `0` errors
 
 ## Key Decisions & Files Changed
@@ -134,7 +143,7 @@
   - `src/components/layout/MiniWorkoutBar.tsx` — Mini workout bar component
 
 ## In Progress / Next Step
-- [ ] Re-export `dist/` (`npx expo export --platform web --clear`) and upload to Cloudflare Pages, plus optionally run `npx eas-cli build --platform android --profile preview` so Web and Android `.apk` include the latest Routine/Exercise UX updates (motion links, multiline notes, 445 thumbnails, routine reordering).
+- [ ] Run `npx eas-cli build --platform android --profile preview --non-interactive` for the updated Android `.apk` (so mobile receives the `ExerciseMotionPreview.tsx` top edge fix and `syncEngine.ts` `FULL_PULL_TABLES` fix; Web PWA is already deployed and verified working on Cloudflare Pages).
 
 ## Key Files
 - `GEMINI.md` — Global project rules for Antigravity

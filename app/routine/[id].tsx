@@ -78,6 +78,7 @@ interface DraftExercise {
   exercise: Exercise;
   restSeconds: string;
   notes: string;
+  notesHeight?: number;
   sets: DraftSet[];
 }
 
@@ -118,6 +119,7 @@ export default function RoutineBuilderScreen() {
   const defaultUnit = useSettingsStore((s) => s.defaultWeightUnit);
   const colors = getColors(theme);
   const getActiveUserId = useAuthStore((s) => s.getActiveUserId);
+  const syncNow = useAuthStore((s) => s.syncNow);
 
   // Routine Form State
   const [name, setName] = useState('');
@@ -324,6 +326,14 @@ export default function RoutineBuilderScreen() {
     handleAddExercise(created);
   };
 
+  const navigateBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  };
+
   const handleSaveRoutine = async () => {
     if (!name.trim()) {
       setError('Please enter a routine name.');
@@ -355,7 +365,8 @@ export default function RoutineBuilderScreen() {
           })),
         })),
       });
-      router.back();
+      void syncNow();
+      navigateBack();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save routine');
     } finally {
@@ -373,7 +384,7 @@ export default function RoutineBuilderScreen() {
       {/* Top Bar */}
       <View style={[styles.topBar, { borderBottomColor: colors.border }]}>
         <Pressable
-          onPress={() => router.back()}
+          onPress={navigateBack}
           style={styles.backBtn}
           hitSlop={8}
         >
@@ -733,13 +744,36 @@ export default function RoutineBuilderScreen() {
                               ),
                             )
                           }
+                          onContentSizeChange={(e) => {
+                            const nextHeight = Math.max(
+                              38,
+                              Math.ceil(e.nativeEvent.contentSize.height),
+                            );
+                            if (nextHeight !== item.notesHeight) {
+                              setDraftExercises((prev) =>
+                                prev.map((ex) =>
+                                  ex.localKey === item.localKey
+                                    ? { ...ex, notesHeight: nextHeight }
+                                    : ex,
+                                ),
+                              );
+                            }
+                          }}
                           placeholder="Exercise notes (e.g. Pause 1s)"
                           placeholderTextColor={colors.textSecondary}
                           multiline
+                          scrollEnabled={false}
                           textAlignVertical="top"
                           style={[
                             styles.exNotesInput,
                             {
+                              height: Math.max(
+                                38,
+                                item.notesHeight ??
+                                  (item.notes
+                                    ? item.notes.split('\n').length * 18 + 18
+                                    : 38),
+                              ),
                               backgroundColor: colors.background,
                               borderColor: colors.border,
                               color: colors.textPrimary,

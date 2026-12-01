@@ -183,6 +183,14 @@ async function pushOutbox(userId: string): Promise<number> {
 
 // ─── Pull Delta ─────────────────────────────────────────────────
 
+const FULL_PULL_TABLES = new Set<SyncableTableName>([
+  'routine_folders',
+  'routines',
+  'routine_exercises',
+  'routine_sets',
+  'user_settings',
+]);
+
 async function pullDelta(lastSyncedAt: string | null): Promise<{
   pulledCount: number;
   newSyncTimestamp: string;
@@ -200,7 +208,7 @@ async function pullDelta(lastSyncedAt: string | null): Promise<{
       .select('*')
       .order('updated_at', { ascending: true });
 
-    if (lastSyncedAt) {
+    if (lastSyncedAt && !FULL_PULL_TABLES.has(table)) {
       query = query.gt('updated_at', lastSyncedAt);
     }
 

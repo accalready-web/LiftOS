@@ -56,6 +56,9 @@ export default function WorkoutHubScreen() {
   const theme = useSettingsStore((s) => s.theme);
   const colors = getColors(theme);
   const getActiveUserId = useAuthStore((s) => s.getActiveUserId);
+  const syncNow = useAuthStore((s) => s.syncNow);
+  const authUserId = useAuthStore((s) => s.user?.id ?? null);
+  const lastSyncedAt = useAuthStore((s) => s.lastSyncedAt);
   const activeDraft = useActiveWorkoutStore((s) => s.draft);
   const startEmptyWorkout = useActiveWorkoutStore((s) => s.startEmptyWorkout);
   const startFromRoutine = useActiveWorkoutStore((s) => s.startFromRoutine);
@@ -69,7 +72,7 @@ export default function WorkoutHubScreen() {
   const [editingFolder, setEditingFolder] = useState<RoutineFolder | null>(null);
 
   const loadData = useCallback(async () => {
-    const userId = getActiveUserId();
+    const userId = authUserId ?? getActiveUserId();
     setIsLoading(true);
     try {
       const [loadedFolders, loadedRoutines] = await Promise.all([
@@ -81,7 +84,7 @@ export default function WorkoutHubScreen() {
     } finally {
       setIsLoading(false);
     }
-  }, [getActiveUserId]);
+  }, [authUserId, getActiveUserId, lastSyncedAt]);
 
   useFocusEffect(
     useCallback(() => {
@@ -157,6 +160,7 @@ export default function WorkoutHubScreen() {
       setSelectedFolder(created.id);
     }
     await loadData();
+    void syncNow();
   };
 
   const handleDeleteFolder = (folder: RoutineFolder) => {
@@ -164,6 +168,7 @@ export default function WorkoutHubScreen() {
       await deleteRoutineFolder(getActiveUserId(), folder.id);
       setSelectedFolder('all');
       await loadData();
+      void syncNow();
     };
 
     if (Platform.OS === 'web') {
@@ -195,11 +200,13 @@ export default function WorkoutHubScreen() {
   const handleDuplicateRoutine = async (routine: RoutineSummary) => {
     await duplicateRoutine(getActiveUserId(), routine.id);
     await loadData();
+    void syncNow();
   };
 
   const handleDeleteRoutine = async (routine: RoutineSummary) => {
     await deleteRoutine(routine.id);
     await loadData();
+    void syncNow();
   };
 
   const handleMoveRoutine = async (
@@ -232,6 +239,7 @@ export default function WorkoutHubScreen() {
       getActiveUserId(),
       nextRoutines.map((r) => r.id),
     );
+    void syncNow();
   };
 
   const cardWidthStyle = isWideDesktop

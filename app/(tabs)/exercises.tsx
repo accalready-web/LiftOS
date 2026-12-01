@@ -43,6 +43,7 @@ export default function ExercisesScreen() {
   const theme = useSettingsStore((s) => s.theme);
   const colors = getColors(theme);
   const getActiveUserId = useAuthStore((s) => s.getActiveUserId);
+  const lastSyncedAt = useAuthStore((s) => s.lastSyncedAt);
 
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -70,7 +71,7 @@ export default function ExercisesScreen() {
     } finally {
       setIsLoading(false);
     }
-  }, [searchQuery, selectedMuscle, selectedEquipment]);
+  }, [searchQuery, selectedMuscle, selectedEquipment, lastSyncedAt]);
 
   useEffect(() => {
     void loadExercises();

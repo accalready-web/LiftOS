@@ -57,6 +57,8 @@ export default function HistoryScreen() {
   const defaultWeightUnit = useSettingsStore((s) => s.defaultWeightUnit);
   const colors = getColors(theme);
   const getActiveUserId = useAuthStore((s) => s.getActiveUserId);
+  const authUserId = useAuthStore((s) => s.user?.id ?? null);
+  const lastSyncedAt = useAuthStore((s) => s.lastSyncedAt);
 
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -67,7 +69,7 @@ export default function HistoryScreen() {
   const loadWorkouts = useCallback(async () => {
     setIsLoading(true);
     try {
-      const list = await listWorkouts(getActiveUserId());
+      const list = await listWorkouts(authUserId ?? getActiveUserId());
       setWorkouts(list);
       if (isDesktop && list.length > 0) {
         setSelectedId((prev) =>
@@ -80,7 +82,7 @@ export default function HistoryScreen() {
     } finally {
       setIsLoading(false);
     }
-  }, [getActiveUserId, isDesktop]);
+  }, [authUserId, getActiveUserId, isDesktop, lastSyncedAt]);
 
   useFocusEffect(
     useCallback(() => {

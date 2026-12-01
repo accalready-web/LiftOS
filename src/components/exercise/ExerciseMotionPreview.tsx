@@ -60,6 +60,7 @@ function NativeMotionVideo({
       style={[styles.mediaContain, styles.videoCropEdge]}
       contentFit="contain"
       nativeControls={false}
+      surfaceType="textureView"
     />
   );
 }
@@ -164,7 +165,7 @@ export function ExerciseMotionPreview({ exercise }: ExerciseMotionPreviewProps) 
               height: '100%',
               objectFit: 'contain',
               display: 'block',
-              transform: 'scale(1.03)',
+              transform: 'scale(1.06)',
             }}
           />
           {videoLoading ? (
@@ -196,6 +197,8 @@ export function ExerciseMotionPreview({ exercise }: ExerciseMotionPreviewProps) 
           ) : null}
         </>
       )}
+
+      {hasVideo ? <View style={styles.topWhiteMask} pointerEvents="none" /> : null}
 
       {showPlayToggle ? (
         <Pressable
@@ -229,7 +232,15 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   videoCropEdge: {
-    transform: [{ scale: 1.03 }],
+    transform: [{ scale: 1.06 }],
+  },
+  topWhiteMask: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 10,
+    backgroundColor: '#FFFFFF',
   },
   loadingOverlay: {
     ...StyleSheet.absoluteFill,
