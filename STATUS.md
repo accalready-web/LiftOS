@@ -1,7 +1,7 @@
 # LiftOS — Project Status
 
-- **Current Phase:** Phase 3 - Cross-Platform Deployment (Android APK Built + Web Exported)
-- **Last Updated:** 2026-12-01
+- **Current Phase:** Phase 3 - Cross-Platform Deployment (Android APK Built + Web PWA Deployed)
+- **Last Updated:** 2026-12-02
 
 ## Completed
 - [x] Initialized `LiftOS` project structure for multi-machine Git workflow and phased chats.
@@ -121,6 +121,10 @@
   - Updated `src/services/syncEngine.ts` (`FULL_PULL_TABLES` for routines/folders/settings) to prevent missed routines across devices, and `src/components/exercise/ExerciseMotionPreview.tsx` (`surfaceType="textureView"`, `scale(1.06)`, `topWhiteMask`) to eliminate the Android video top gray border
   - Added full PWA support (`public/manifest.json`, `public/sw.js`, `public/index.html`, `public/icons/{icon-192,icon-512,apple-touch-icon}.png`, `app/+html.tsx`) and re-exported `dist/` (`npx expo export --platform web`)
   - Verified `npx tsc --noEmit` passes with `0` errors
+- [x] Completed **Android APK Build & Asset Path Casing Fix**:
+  - Fixed 9 case-sensitive paths (`Traps/` → `traps/`, `Neck/` → `neck/`) in `src/constants/exerciseVideos.ts` to match on-disk folder casing
+  - Verified local Android bundle export (`npx expo export --platform android`: 4,665 modules, 936 assets, 0 errors)
+  - Completed EAS Android `.apk` preview build (`https://expo.dev/accounts/unclestyle/projects/liftos/builds/ccf7c839-ac38-4346-8902-31a78a52099c`) including `ExerciseMotionPreview.tsx` top-edge fix and `syncEngine.ts` `FULL_PULL_TABLES` fix
 
 ## Key Decisions & Files Changed
 - **Updated `docs/01_BRIEF.md`:** Finalized LiftOS brief (Hevy-inspired personal workout tracker).
@@ -143,7 +147,7 @@
   - `src/components/layout/MiniWorkoutBar.tsx` — Mini workout bar component
 
 ## In Progress / Next Step
-- [ ] Run `npx eas-cli build --platform android --profile preview --non-interactive` for the updated Android `.apk` (so mobile receives the `ExerciseMotionPreview.tsx` top edge fix and `syncEngine.ts` `FULL_PULL_TABLES` fix; Web PWA is already deployed and verified working on Cloudflare Pages).
+- [ ] Install and test the new Android `.apk` (`https://expo.dev/accounts/unclestyle/projects/liftos/builds/ccf7c839-ac38-4346-8902-31a78a52099c`) on mobile device (verify video top-edge fix and full-pull routine sync), and commit `src/constants/exerciseVideos.ts`.
 
 ## Key Files
 - `GEMINI.md` — Global project rules for Antigravity
